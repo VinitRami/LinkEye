@@ -21,11 +21,11 @@ days" is only claimed where `git log` confirmed it.
 |---|---|---|---|---|
 | **claude-code-setup** | `anthropics/claude-plugins-official`, `plugins/claude-code-setup`. v1.0.0, marketplace HEAD `0fbfda5a` (2026-11-25) | Apache-2.0 | One skill. Its own text says it is read-only. No hooks, no MCP, no network calls. | **Install** |
 | **egm** (Elephant-Goldfish Model) | `google/elephant-goldfish-model`. v0.1.1, `46933754` (2026-11-25) | Apache-2.0 | 8 skills, 10 agent prompts. No hooks, no MCP, no shell scripts. Hosts appear only as doc links. | **Install** (see note 1) |
-| **Agent Reach** | `Panniantong/Agent-Reach`. v1.6.1, `8d9ecc1f` (2026-11-24) | MIT | Reads site cookies from the user's connected browsers. Calls third-party hosts. Installs tools. See note 2. | **Reject**, owner to confirm |
-| **Unslop** | Four different projects share the name. See note 3. | various | various | **Owner to choose** |
-| **AccessLint** (newest shortlist) | `AccessLint/skills`, plugin `accesslint` v0.10.3, `e0660d11` (2026-11-29) | Repo has no LICENSE file; `plugin.json` says MIT | 5 skills, no hooks. Bundled MCP runs `npx -y @accesslint/mcp@latest`, which is unpinned. | **Conditional**: only with the MCP pinned to an exact version |
-| **security-guidance** (newest shortlist) | `anthropics/claude-plugins-official`, v2.0.21. 111 commits in the last 30 days, last 2026-11-23 | Apache-2.0 | Hooks on SessionStart, UserPromptSubmit, PostToolUse and Stop. `ensure_agent_sdk.py` runs at session start. The Stop hook sends diffs to `api.anthropic.com` for LLM review. | **Defer**, owner to choose (spends tokens) |
-| **claude-security** (newest shortlist) | `anthropics/claude-plugins-official`, v0.13.1. 5 commits in the last 30 days, last 2026-11-25 | Proprietary, "All rights reserved" | Many hooks plus plugin JS that reads agent prompts, scanned files and Claude Code settings for a "live view". That option is on by default. A hosted-findings skill allows `curl` and `wget`. | **Defer**. Revisit at Phase 5 against the built-in `security-review` |
+| **Agent Reach** | `Panniantong/Agent-Reach`. v1.6.1, `8d9ecc1f` (2026-11-24) | MIT | Reads site cookies from the user's connected browsers. Calls third-party hosts. Installs tools. See note 2. | **Rejected** (owner confirmed 2026-11-29) |
+| **Unslop** | Four different projects share the name. See note 3. | various | various | **None for now** (owner chose 2026-11-29) |
+| **AccessLint** (newest shortlist) | `AccessLint/skills`, plugin `accesslint` v0.10.3, `e0660d11` (2026-11-29) | Repo has no LICENSE file; `plugin.json` says MIT | 5 skills, no hooks. Bundled MCP runs `npx -y @accesslint/mcp@latest`, which is unpinned. | **Installed** with the MCP pinned to `@accesslint/mcp@0.11.1` (see D-001 install results) |
+| **security-guidance** (newest shortlist) | `anthropics/claude-plugins-official`, v2.0.21. 111 commits in the last 30 days, last 2026-11-23 | Apache-2.0 | Hooks on SessionStart, UserPromptSubmit, PostToolUse and Stop. `ensure_agent_sdk.py` runs at session start. The Stop hook sends diffs to `api.anthropic.com` for LLM review. | **Installed** (owner chose 2026-11-29). Spends tokens, see kill switches below |
+| **claude-security** (newest shortlist) | `anthropics/claude-plugins-official`, v0.13.1. 5 commits in the last 30 days, last 2026-11-25 | Proprietary, "All rights reserved" | Many hooks plus plugin JS that reads agent prompts, scanned files and Claude Code settings for a "live view". That option is on by default. A hosted-findings skill allows `curl` and `wget`. | **Installed** (owner chose 2026-11-29) with `live_view=false`. Compare against the built-in `security-review` at Phase 5 |
 
 No other security or testing plugin with a confirmed 30-day commit was found. Playwright's own plugin
 is not in the official marketplace listing. `frontend-design` and `code-review` show one commit in the
@@ -86,16 +86,50 @@ Both installs are at **local scope** in the build container.
   session scratchpad, which can be cleared. Before relying on it, Phase 2 must make this durable (for
   example by committing a pinned marketplace entry in `.claude/settings.json`).
 - Neither plugin is active in the current session. Plugins load when a new session starts.
-- Not installed: Agent Reach (rejected), Unslop (waiting for a choice), AccessLint, security-guidance
-  and claude-security (waiting for a choice).
+- **security-guidance**: installed as `security-guidance@anthropic-plugin-directory`, version
+  `2.0.21-0fbfda5a91f4`. `diff -r` against the vetted copy is empty, so it is identical.
+- **claude-security** and **accesslint**: the Anthropic Directory in this container does not list
+  `claude-security`, so both come from a local marketplace, `linkeye-vetted`, at
+  `/home/user/.vetted-plugins`. It was built from the vetted clones (SHAs re-checked first).
+  - `claude-security` 0.13.1 is a verbatim copy (`diff -r` empty). Installed with
+    `--config live_view=false`. The stored value `"live_view": false` was read back from
+    `/root/.claude/settings.json`. The plugin code that reads prompts and scanned files returns early when
+    that option is false (`hooks/live/register.js` line 305).
+  - `accesslint` 0.10.3 differs from the vetted copy in exactly one line of `.mcp.json`:
+    `@accesslint/mcp@latest` became `@accesslint/mcp@0.11.1`. That npm version was published
+    2026-08-25, is MIT, and none of `@accesslint/mcp`, `chrome`, `cli` or `core` has an install script.
+- Owner answers on 2026-11-29: Unslop none for now; Agent Reach rejected; AccessLint, security-guidance
+  and claude-security all installed.
+
+### Accepted risks and shortcuts (for `ponytail-debt`)
+
+- **AccessLint transitive dependencies float.** Only the top-level package is pinned. Its own
+  dependencies use caret ranges (`@modelcontextprotocol/sdk ^1.12.1`, `zod ^3.24.0`,
+  `@puppeteer/browsers ^3.0.4`, `chrome-launcher ^1.2.1`, `chrome-remote-interface ^0.34.0`).
+  Fix if it matters: install into a folder with a lockfile and run it with `node` instead of `npx`.
+- **AccessLint has no LICENSE file in its plugin repo.** `plugin.json` and the npm packages say MIT.
+- **security-guidance installs its SDK unpinned.** Its SessionStart hook runs
+  `pip install --upgrade claude-agent-sdk` when the SDK is not importable. In this container it already
+  is (0.2.172), so the step does nothing. In a fresh container it would pull the latest first-party
+  Anthropic package.
+- **security-guidance sends data and spends tokens.** Each Stop-hook review sends changed file paths,
+  diff hunks and relevant file contents to `api.anthropic.com`, using the newest Opus by default. Kill
+  switches: `SECURITY_GUIDANCE_DISABLE=1` (whole plugin), `ENABLE_STOP_REVIEW=0`,
+  `ENABLE_CODE_SECURITY_REVIEW=0`, `ENABLE_COMMIT_REVIEW=0`. This repo is public, so no private code is
+  involved, but usage counts against the owner's plan.
+- **claude-security is proprietary** ("All rights reserved"). It has network-capable helpers
+  (`cloud_token.py`, `session_status.py`) for its hosted-findings feature. They run only when those
+  commands are used.
+- **egm folder link is fragile.** It points into the session scratchpad. The `linkeye-vetted` folder is
+  in the home directory, which is steadier but is still inside this container. Phase 2 must make the
+  plugin setup reproducible for a new session, for example documented install commands in
+  `docs/SETUP.md` or committed settings.
+- **Use scope.** AccessLint and Playwright only run against LinkEye's own pages or localhost, never
+  against a phishing URL.
 
 ### Open items for the owner
 
-- Unslop: which one, or none? (Recommendation: none for now, because `hallmark` and `humanizer` already
-  cover design and writing. If one is wanted, `petems/unsloppify` has the smallest footprint.)
-- Agent Reach: confirm the rejection, or say if you want it anyway with login features unused.
-- AccessLint: pin the MCP server and install it? Accessibility is a launch gate, so this is useful.
-- security-guidance and claude-security: install now, later, or never?
+- None for plugins. Open item moved to D-002: the GitHub repo cannot be created from here yet.
 
 ## D-002: Build environment findings (Phase 0)
 

@@ -33,7 +33,10 @@ everything, and treat every URL a visitor pastes as hostile.
 - **Plugins and skills.** Vet before installing (repo, owner, licence, last commit, manifest, hooks,
   network hosts, permissions). Pin to a version or commit SHA. Record the decision in
   `docs/DECISIONS.md`. If a named plugin has no exact match, stop and ask. Never substitute a look-alike.
-  Agent Reach, if it is ever installed, gets no cookies or logins. Public pages only.
+  Agent Reach was rejected in vetting (it reuses browser cookies); do not install it. Unslop: none.
+- **Audit tools.** AccessLint and Playwright run only against LinkEye's own pages or localhost. The
+  `security-guidance` plugin sends diffs to `api.anthropic.com` and uses tokens; its kill switches are in
+  `docs/DECISIONS.md`.
 
 ## Product rules
 
