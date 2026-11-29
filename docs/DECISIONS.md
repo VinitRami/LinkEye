@@ -71,6 +71,24 @@ The reviewed checkout is the thing that gets installed. Plugins are installed fr
 clone, so the code running is the code that was read. This record holds the commit SHA, and the SHA is
 re-checked before each install. Auto-updating `@latest` entries are not accepted.
 
+### Install results (2026-11-29)
+
+Both installs are at **local scope** in the build container.
+
+- **claude-code-setup**: installed as `claude-code-setup@anthropic-plugin-directory`, version
+  `1.0.0-0fbfda5a91f4`. That SHA matches the vetted `0fbfda5a`. A `diff -r` of the installed copy against
+  the vetted copy shows every file identical. The installed copy has two extra items, both installer
+  metadata: `.claude-directory-proof.json` (a GitHub-signed commit record) and an empty `.in_use`
+  directory. The marketplace id `claude-plugins-official` does not exist in this container; the plugin
+  comes from the built-in Anthropic Directory instead.
+- **egm**: installed as `egm@egm`, version 0.1.1, enabled. The marketplace is a **folder link** to the
+  vetted clone, commit `46933754`, so the code running is the code that was read. The clone sits in the
+  session scratchpad, which can be cleared. Before relying on it, Phase 2 must make this durable (for
+  example by committing a pinned marketplace entry in `.claude/settings.json`).
+- Neither plugin is active in the current session. Plugins load when a new session starts.
+- Not installed: Agent Reach (rejected), Unslop (waiting for a choice), AccessLint, security-guidance
+  and claude-security (waiting for a choice).
+
 ### Open items for the owner
 
 - Unslop: which one, or none? (Recommendation: none for now, because `hallmark` and `humanizer` already
