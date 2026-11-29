@@ -24,7 +24,22 @@ Blocked:
 - `GH_TOKEN` in this container is invalid and the GitHub API is blocked, so the GitHub repo
   `vinitrami-Soc/linkeye` cannot be created or pushed to from here yet. Needs the owner (see D-002).
 
+## 2026-11-29: GitHub, then Phase 3 design (first pass)
+
+The owner said: push to GitHub if possible, otherwise start the front-end design. Both are done.
+
+- `main` is on GitHub (`vinitrami-Soc/LinkEye`), 3 commits, pushed with no force.
+- Branch `design/frontend-foundation`: Vite + TypeScript scaffold, the full design system and every UI
+  state from the brief, built from sample data. See `docs/DESIGN.md`.
+- Evidence: 22 contrast pairs pass in light and dark; 147 Playwright tests pass (14 states x 5 widths x
+  2 colour schemes, plus 7 behaviour tests); AccessLint finds 0 WCAG 2.2 violations on 7 pages; Hallmark
+  slop test passes after fixes; `npm audit` finds 0 vulnerabilities.
+- Order changed on the owner's word: design ran before Phase 0 research and Phases 1 and 2. A real
+  submit says checking isn't switched on yet, instead of faking a verdict.
+
 Next:
+- Owner: look at the screenshots and the PR. Compare with the portfolio and PhishHawk, which the build
+  container could not load.
 - Phase 0 step 2: research current state (Vercel Hobby limits, Node LTS, OWASP SSRF, UTS #39, RDAP,
   URLhaus and Web Risk terms, Web Share Target).
 - Phase 0 step 3: competitor scan into `docs/RESEARCH.md`.

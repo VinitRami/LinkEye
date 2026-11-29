@@ -1,0 +1,92 @@
+/* Hallmark · genre: editorial · macrostructure: Workbench · nav: N1a (two real destinations) · footer: Ft2 inline
+ * theme: custom · vibe: "optician's chart, calm, plain-spoken, precise"
+ * paper: oklch(97.5% 0.007 230) · accent: oklch(46% 0.09 228)
+ * display: Fraunces · body: Atkinson Hyperlegible Next · mono: Atkinson Hyperlegible Mono
+ * axes: light / roman-serif / cool · enrichment: none (hand-built SVG lens mark) · studied: no · context: inferred
+ *
+ * Every colour and font in the site comes from this file. scripts/check-contrast.mjs reads it and
+ * fails when a text or UI pair drops below WCAG AA. Change a colour here, then run `npm run contrast`.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Colour, light. Neutrals lean toward the accent hue (cool) so nothing is a flat grey. */
+  --color-paper: oklch(97.5% 0.007 230);
+  --color-paper-2: oklch(95% 0.01 230);
+  --color-paper-3: oklch(91.5% 0.012 232);
+  --color-rule: oklch(87% 0.012 235);
+  --color-edge: oklch(56% 0.022 240);
+  --color-muted: oklch(46% 0.02 240);
+  --color-ink-2: oklch(34% 0.025 245);
+  --color-ink: oklch(21% 0.025 245);
+  --color-accent: oklch(46% 0.09 228);
+  --color-accent-hover: oklch(40% 0.078 228);
+  --color-accent-ink: oklch(98% 0.006 230);
+  --color-focus: oklch(50% 0.095 228);
+
+  /* Verdict tones. Each pairs an ink (text, icon, border) with a wash (surface). */
+  --color-safe-ink: oklch(40% 0.1 155);
+  --color-safe-wash: oklch(95% 0.035 155);
+  --color-careful-ink: oklch(42% 0.09 70);
+  --color-careful-wash: oklch(95.5% 0.05 88);
+  --color-scam-ink: oklch(43% 0.17 25);
+  --color-scam-wash: oklch(95% 0.024 25);
+
+  /* Type */
+  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+  --font-body: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace;
+  --text-sm: 0.875rem;
+  --text-base: 1.0625rem;
+  --text-md: 1.3281rem;
+  --text-xl: 1.6602rem;
+  --text-display: clamp(2.125rem, 6.2vw + 0.5rem, 3.5rem);
+
+  /* Space, 4pt base */
+  --space-3xs: 0.125rem;
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --page-gutter: clamp(1rem, 4vw, 2rem);
+  --page-max: 72rem;
+
+  /* Shape */
+  --radius-s: 6px;
+  --radius-m: 10px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: oklch(17% 0.015 245);
+    --color-paper-2: oklch(20.5% 0.018 245);
+    --color-paper-3: oklch(25% 0.02 245);
+    --color-rule: oklch(30% 0.018 245);
+    --color-edge: oklch(60% 0.025 240);
+    --color-muted: oklch(72% 0.02 240);
+    --color-ink-2: oklch(84% 0.015 235);
+    --color-ink: oklch(95% 0.008 230);
+    --color-accent: oklch(76% 0.095 228);
+    --color-accent-hover: oklch(82% 0.095 228);
+    --color-accent-ink: oklch(18% 0.02 245);
+    --color-focus: oklch(80% 0.12 228);
+
+    --color-safe-ink: oklch(80% 0.11 155);
+    --color-safe-wash: oklch(25% 0.045 155);
+    --color-careful-ink: oklch(82% 0.11 85);
+    --color-careful-wash: oklch(27% 0.05 80);
+    --color-scam-ink: oklch(80% 0.11 25);
+    --color-scam-wash: oklch(26% 0.06 25);
+  }
+}

@@ -140,5 +140,29 @@ Checked 2026-11-29.
   for this session. Reading public repos with `git clone` works.
 - Consequence: the repo `vinitrami-Soc/linkeye` cannot be created or pushed to from here yet. Commits
   are made locally under `ramivinit@gmail.com`, the only email allowed in public.
-- Stack versions (Node LTS, Vite, TypeScript, test tools) are still to be checked against current docs
-  in Phase 0 step 2. Each gets recorded here with its release date.
+- Update, same day: the owner created the repo. Push works through the session's GitHub access, and the
+  first three commits are on `main`. GitHub reports the repo's canonical name as `vinitrami-Soc/LinkEye`.
+  The lowercase URL redirects to it.
+
+## D-003: Frontend stack (Phase 3, design pass)
+
+Checked 2026-11-29 on npm and nodejs.org. Every version is pinned exactly and the lockfile is committed.
+`npm audit` reports 0 vulnerabilities.
+
+| Package | Version | Published | Note |
+|---|---|---|---|
+| vite | 8.3.8 | 2026-11-11 | 8.4.0 is newer but only 3 days old, so it fails the 14-day rule |
+| typescript | 7.0.2 | 2026-07-08 | The native compiler. `tsc --noEmit` passes |
+| @playwright/test | 1.63.0 | 2026-09-04 | Matches the Chromium build already in the container. 1.65.1 is the latest |
+| @types/node | 22.20.7 | | Types for the config files only |
+| @fontsource-variable/fraunces | 5.3.0 | 2026-07-19 | OFL-1.1, self-hosted |
+| @fontsource-variable/atkinson-hyperlegible-next | 5.3.0 | 2026-07-19 | OFL-1.1, self-hosted |
+| @fontsource-variable/atkinson-hyperlegible-mono | 5.3.0 | 2026-07-19 | OFL-1.1, self-hosted |
+
+- **No UI framework.** Plain DOM through two tiny helpers (`h`, `s`) that only ever create text nodes.
+  The whole app is 14 KB of JavaScript, so a framework would add more than it saves.
+- **Vitest** is not installed yet. 5.1.0 (2026-11-02) is the candidate for Phase 2 unit tests.
+- **Node.** Current lines: 24 "Krypton" (LTS), 26 "Lithium" (LTS), 22 "Jod" (maintenance). The container
+  runs 22.23.5. `engines` says `>=22.12` for Vite 8. The Vercel Function's runtime gets picked in Phase 2,
+  after checking which versions Vercel supports on Hobby.
+- **Design system and states:** see `docs/DESIGN.md`.

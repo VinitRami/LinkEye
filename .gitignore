@@ -23,3 +23,7 @@ blob-report/
 
 # Local Claude Code settings (shared settings in .claude/settings.json are fine)
 .claude/settings.local.json
+
+# Build and test output
+dist-demo/
+design/screenshots/

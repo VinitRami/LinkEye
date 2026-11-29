@@ -70,8 +70,19 @@ dropped.
 
 ## Commands
 
-Not set up yet. Phase 2 adds the scaffold, and this section then lists the exact commands for
-lint, typecheck, unit tests, SSRF tests, build and Playwright end-to-end tests.
+```
+npm ci                # install exactly what the lockfile says
+npm run dev           # local dev server
+npm run typecheck     # TypeScript, no emit
+npm run contrast      # WCAG contrast and sRGB gamut for every colour token
+npm run build         # production build to dist/
+npm run build:demo    # build with the ?demo=<state> design states, to dist-demo/
+npm run test:e2e      # builds the demo, serves it with the real CSP, runs Playwright
+```
+
+Screenshots land in `design/screenshots/` (git-ignored). Lint, unit tests and the SSRF suite arrive in
+Phase 2. Design rules and states are in `docs/DESIGN.md`. Every colour and font comes from
+`src/styles/tokens.css`; never write a raw colour or font name anywhere else.
 
 ## Where things are
 
