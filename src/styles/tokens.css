@@ -1,8 +1,8 @@
 /* Hallmark · genre: editorial · macrostructure: Workbench · nav: N1a (two real destinations) · footer: Ft2 inline
  * theme: custom · vibe: "optician's chart, calm, plain-spoken, precise"
  * paper: oklch(97.5% 0.007 230) · accent: oklch(46% 0.09 228)
- * display: Fraunces · body: Atkinson Hyperlegible Next · mono: Atkinson Hyperlegible Mono
- * axes: light / roman-serif / cool · enrichment: none (hand-built SVG lens mark) · studied: no · context: inferred
+ * display + body: Atkinson Hyperlegible Next (800 / 400) · mono: Atkinson Hyperlegible Mono
+ * axes: light / humanist-sans / cool · one family on purpose: the face built to keep lookalike letters apart · enrichment: none (hand-built SVG lens mark) · studied: no · context: inferred
  *
  * Every colour and font in the site comes from this file. scripts/check-contrast.mjs reads it and
  * fails when a text or UI pair drops below WCAG AA. Change a colour here, then run `npm run contrast`.
@@ -33,7 +33,7 @@
   --color-scam-wash: oklch(95% 0.024 25);
 
   /* Type */
-  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+  --font-display: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
   --font-body: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace;
   --text-sm: 0.875rem;
@@ -53,6 +53,30 @@
   --space-2xl: 4rem;
   --page-gutter: clamp(1rem, 4vw, 2rem);
   --page-max: 72rem;
+
+  /* Motion recipes adapted from transitions.dev (free tier; see docs/DECISIONS.md D-004).
+     Colours and easing point at the tokens above instead of the snippets' own values. */
+  --tabs-dur: 250ms;
+  --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tabs-text-muted: var(--color-ink-2);
+  --tabs-text-active: var(--color-ink);
+  --tabs-bar-bg: var(--color-paper-3);
+  --tabs-pill-bg: var(--color-paper);
+  --text-swap-dur: 150ms;
+  --text-swap-translate-y: 4px;
+  --text-swap-blur: 2px;
+  --text-swap-ease: var(--ease-in-out);
+  --panel-open-dur: 400ms;
+  --panel-close-dur: 350ms;
+  --panel-translate-y: 12px;
+  --panel-blur: 2px;
+  --panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --shake-distance: 6px;
+  --shake-overshoot: 4px;
+  --shake-dur-a: 80ms;
+  --shake-dur-b: 60ms;
+  --shake-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --revert-dur: 280ms;
 
   /* Shape */
   --radius-s: 6px;

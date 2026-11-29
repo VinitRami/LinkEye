@@ -5,35 +5,108 @@ import { EXAMPLES } from './fixtures';
 import type { Level, Source, View } from './model';
 import { describe, draw } from './render';
 
-function must<T extends HTMLElement>(id: string): T {
-  const el = document.getElementById(id);
-  if (!el) throw new Error(`#${id} is missing from the page`);
-  return el as T;
+function must<T extends Element>(selector: string): T {
+  const el = document.querySelector<T>(selector);
+  if (!el) throw new Error(`${selector} is missing from the page`);
+  return el;
 }
 
-const form = must<HTMLFormElement>('check');
-const input = must<HTMLTextAreaElement>('input');
-const help = must<HTMLElement>('input-help');
-const submit = must<HTMLButtonElement>('submit');
-const qrInput = must<HTMLInputElement>('qr');
-const viewEl = must<HTMLElement>('view');
-const emptyEl = must<HTMLElement>('empty');
-const status = must<HTMLElement>('status');
-const banner = must<HTMLElement>('banner');
+const input = must<HTMLTextAreaElement>('#input');
+const help = must<HTMLElement>('#input-help');
+const submit = must<HTMLButtonElement>('#submit');
+const qrInput = must<HTMLInputElement>('#qr');
+const viewEl = must<HTMLElement>('#view');
+const title = must<HTMLElement>('#results-title');
+const note = must<HTMLElement>('#results-note');
+const status = must<HTMLElement>('#status');
+const banner = must<HTMLElement>('#banner');
+const tabsBar = must<HTMLElement>('.t-tabs');
+const pill = must<HTMLElement>('.t-tabs-pill');
+const tabs = [...tabsBar.querySelectorAll<HTMLButtonElement>('.t-tab')];
 
 const helpDefault = help.textContent ?? '';
+const noteDefault = note.textContent ?? '';
+const DEFAULT_EXAMPLE = 'likely-scam';
 let lastText = '';
 let busy = false;
 
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+const cssMs = (name: string, fallback: number) => {
+  const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+  return Number.isFinite(v) ? v : fallback;
+};
 
 function show(view: View, focus: boolean): void {
-  draw(viewEl, emptyEl, view);
+  draw(viewEl, view);
   status.textContent = describe(view);
+  // Panel reveal (transitions.dev 07): the panel is drawn closed, then opened on the next frame.
+  const slide = viewEl.querySelector<HTMLElement>('.t-panel-slide');
+  if (slide) requestAnimationFrame(() => requestAnimationFrame(() => slide.setAttribute('data-open', 'true')));
   if (focus && view.kind !== 'empty' && view.kind !== 'checking') {
     viewEl.querySelector<HTMLElement>('[data-focus]')?.focus();
   }
 }
+
+// ---------- The result panel: an example until a real check runs ----------
+
+function setLive(view: View): void {
+  title.textContent = view.kind === 'checking' ? 'Checking your link' : 'Your result';
+  note.textContent = '';
+  tabsBar.setAttribute('data-live', '');
+  for (const tab of tabs) tab.setAttribute('aria-pressed', 'false');
+}
+
+// Tabs sliding (transitions.dev 16): JS writes the active tab's position onto the pill, CSS tweens it.
+function movePill(tab: HTMLElement, animate: boolean): void {
+  if (!animate) {
+    const prev = pill.style.transition;
+    pill.style.transition = 'none';
+    pill.style.transform = `translateX(${tab.offsetLeft}px)`;
+    pill.style.width = `${tab.offsetWidth}px`;
+    void pill.offsetWidth;
+    pill.style.transition = prev;
+  } else {
+    pill.style.transform = `translateX(${tab.offsetLeft}px)`;
+    pill.style.width = `${tab.offsetWidth}px`;
+  }
+}
+const activeTab = () => tabs.find((t) => t.getAttribute('aria-pressed') === 'true');
+
+function showExample(name: string, animate: boolean): void {
+  const example = EXAMPLES[name];
+  const tab = tabs.find((t) => t.dataset.example === name);
+  if (!example || !tab) return;
+  for (const t of tabs) t.setAttribute('aria-pressed', String(t === tab));
+  tabsBar.removeAttribute('data-live');
+  title.textContent = 'Example';
+  note.textContent = noteDefault;
+  movePill(tab, animate);
+  show({ kind: 'results', source: 'example', links: [example] }, false);
+}
+
+for (const tab of tabs) {
+  tab.addEventListener('click', () => {
+    const name = tab.dataset.example ?? DEFAULT_EXAMPLE;
+    try {
+      history.replaceState(null, '', `#example=${name}`);
+    } catch {
+      // a sandboxed frame can refuse history changes; the example still shows
+    }
+    showExample(name, true);
+  });
+}
+window.addEventListener('resize', () => {
+  const tab = activeTab();
+  if (tab) movePill(tab, false);
+});
+window.addEventListener('hashchange', () => applyHash(true));
+
+function applyHash(animate: boolean): void {
+  const name = /^#example=([a-z-]+)$/.exec(location.hash)?.[1];
+  showExample(name && EXAMPLES[name] ? name : DEFAULT_EXAMPLE, animate);
+}
+
+// ---------- The form ----------
 
 function setFieldError(message: string | null): void {
   help.replaceChildren();
@@ -45,7 +118,18 @@ function setFieldError(message: string | null): void {
     help.removeAttribute('data-state');
     help.textContent = helpDefault;
     input.removeAttribute('aria-invalid');
+    input.classList.remove('is-error');
   }
+}
+
+// Error state shake (transitions.dev 12). The message stays until the person edits the box.
+function shake(): void {
+  input.classList.add('is-error');
+  input.classList.remove('is-shaking');
+  void input.offsetWidth;
+  input.classList.add('is-shaking');
+  const total = cssMs('--shake-dur-a', 80) * 2 + cssMs('--shake-dur-b', 60) * 2;
+  setTimeout(() => input.classList.remove('is-shaking'), total + 20);
 }
 
 function setBusy(on: boolean): void {
@@ -59,21 +143,28 @@ async function run(text: string, _source: Source): Promise<void> {
   lastText = text;
   setBusy(true);
   if (!navigator.onLine) {
-    show({ kind: 'error', code: 'offline' }, true);
+    const view: View = { kind: 'error', code: 'offline' };
+    setLive(view);
+    show(view, true);
     setBusy(false);
     return;
   }
-  show({ kind: 'checking', hop: 1, host: 'your link' }, false);
+  const checking: View = { kind: 'checking', hop: 1, host: 'your link' };
+  setLive(checking);
+  show(checking, false);
   await wait(600); // a spinner that flashes for 80 ms feels broken, so it stays at least this long
-  show(await inspect(text), true);
+  const result = await inspect(text);
+  setLive(result);
+  show(result, true);
   setBusy(false);
 }
 
-form.addEventListener('submit', (event) => {
+must<HTMLFormElement>('#check').addEventListener('submit', (event) => {
   event.preventDefault();
   const text = input.value.trim();
   if (!text) {
     setFieldError(FIELD.empty);
+    shake();
     input.focus();
     return;
   }
@@ -87,11 +178,16 @@ input.addEventListener('input', () => {
 
 qrInput.addEventListener('change', () => {
   // shortcut: QR decoding arrives in Phase 2 (a maintained in-browser decoder). Say so, don't guess.
-  if (qrInput.files?.length) show({ kind: 'error', code: 'preview' }, true);
+  if (qrInput.files?.length) {
+    const view: View = { kind: 'error', code: 'preview' };
+    setLive(view);
+    show(view, true);
+  }
   qrInput.value = '';
 });
 
-// Copy link, and Try again. One listener for every result the page will ever draw.
+// ---------- Copy link and Try again: one listener for every result the page draws ----------
+
 document.addEventListener('click', (event) => {
   const target = event.target;
   if (!(target instanceof Element)) return;
@@ -106,6 +202,18 @@ document.addEventListener('click', (event) => {
   }
 });
 
+// Text states swap (transitions.dev 04): old label leaves upward, new one rises in.
+function swapText(el: Element, next: string): void {
+  el.classList.add('is-exit');
+  setTimeout(() => {
+    el.textContent = next;
+    el.classList.remove('is-exit');
+    el.classList.add('is-enter-start');
+    void (el as HTMLElement).offsetHeight;
+    el.classList.remove('is-enter-start');
+  }, cssMs('--text-swap-dur', 150));
+}
+
 async function copyLink(button: HTMLButtonElement): Promise<void> {
   const label = button.querySelector('.btn__label');
   let message = 'Link copied.';
@@ -118,21 +226,15 @@ async function copyLink(button: HTMLButtonElement): Promise<void> {
     text = 'Couldn’t copy';
     button.setAttribute('data-state', 'failed');
   }
-  if (label) label.textContent = text;
+  if (label) swapText(label, text);
   status.textContent = message;
   setTimeout(() => {
     button.removeAttribute('data-state');
-    if (label) label.textContent = 'Copy link';
+    if (label) swapText(label, 'Copy link');
   }, 2500);
 }
 
-// "See an example" links look like #example=likely-scam.
-function applyHash(focus: boolean): void {
-  const name = /^#example=([a-z-]+)$/.exec(location.hash)?.[1];
-  const example = name ? EXAMPLES[name] : undefined;
-  if (example) show({ kind: 'results', source: 'example', links: [example] }, focus);
-}
-window.addEventListener('hashchange', () => applyHash(true));
+// ---------- Page furniture ----------
 
 for (const el of document.querySelectorAll<HTMLElement>('[data-mark]')) {
   const level = el.dataset.mark as Level | undefined;
@@ -158,7 +260,10 @@ if (import.meta.env.MODE === 'demo') {
       if (demo.text) input.value = demo.text;
       if (demo.field) setFieldError(demo.field);
       if (demo.offline) banner.hidden = false;
-      show(demo.view, false);
+      if (demo.view.kind !== 'empty') {
+        setLive(demo.view);
+        show(demo.view, false);
+      }
     }
   }
 }

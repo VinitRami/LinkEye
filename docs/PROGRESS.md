@@ -37,6 +37,25 @@ The owner said: push to GitHub if possible, otherwise start the front-end design
 - Order changed on the owner's word: design ran before Phase 0 research and Phases 1 and 2. A real
   submit says checking isn't switched on yet, instead of faking a verdict.
 
+## 2026-11-29: Design pass two, with the owner's nine design skills
+
+The owner asked for nine named skills to be used properly. Four were missing; all four were found, vetted
+and pinned (D-004). Every skill was then used for its own job (table in `docs/DESIGN.md`).
+
+What changed in the UI:
+- Display font: Fraunces out, Atkinson Hyperlegible Next 800 in (one family plus mono). About 146 KB less.
+- New signature: the address under the lens. Registrable domain bold and highlighted, decoy part muted,
+  with a plain sentence naming the real website. Runs through every stop in the trace too.
+- First visit shows a real example result with tabs (Likely scam / Be careful / Looks safe) instead of an
+  empty box. The tagline under the buttons is gone.
+- New "How LinkEye checks a link" route section.
+- Four transitions.dev motions: tabs slide, Copy label swap, panel reveal, error shake.
+- New assets: theme `design/theme-opticians-lens.md`, share image `public/og.png`, install-screenshot copy
+  deck, private preview artifact for the owner.
+
+Evidence: contrast 24 pairs pass in both schemes; 149 Playwright tests pass; AccessLint 0 violations on 5
+pages; `npm audit` 0 vulnerabilities.
+
 Next:
 - Owner: look at the screenshots and the PR. Compare with the portfolio and PhishHawk, which the build
   container could not load.

@@ -6,11 +6,19 @@
     <title>LinkEye: see where a link goes before you tap it</title>
     <meta
       name="description"
-      content="Paste a link, a whole text or a QR code. LinkEye follows it for you and says in plain words whether it looks like a scam."
+      content="Paste a link, a text or a QR code. LinkEye follows it and tells you if it looks like a scam, before you open anything."
     />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f8fb" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a1016" />
+    <meta property="og:title" content="LinkEye: see where a link goes before you tap it" />
+    <meta
+      property="og:description"
+      content="Paste a link, a text or a QR code. LinkEye follows it and tells you if it looks like a scam."
+    />
+    <meta property="og:image" content="https://linkeye.vinitrami.co.in/og.png" />
+    <meta property="og:image:alt" content="LinkEye showing that a fake Royal Mail link really goes to secure-login.example" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles/main.css" />
     <script type="module" src="/src/main.ts"></script>
@@ -40,17 +48,18 @@
     </section>
 
     <main id="main" class="wrap stage">
-      <section class="intro" aria-labelledby="title">
+      <header class="hero">
         <h1 id="title">See where a link goes before you tap it.</h1>
-        <p class="lede">
-          Paste a link, a whole text or a QR code. LinkEye follows it for you and says in plain words whether it looks
-          like a scam.
-        </p>
+        <p class="lede">Paste a link, a text or a QR code. LinkEye follows it and tells you if it looks like a scam.</p>
+      </header>
 
+      <section class="check-area" aria-labelledby="check-title">
+        <h2 id="check-title" class="sr-only">Check a link</h2>
         <form id="check" class="check" novalidate>
           <label class="field-label" for="input">Paste a link or the whole message</label>
           <textarea
             id="input"
+            class="t-input"
             name="input"
             rows="4"
             placeholder="https://"
@@ -67,32 +76,53 @@
             <label class="btn btn--quiet" for="qr">Scan QR code</label>
           </div>
         </form>
-
         <noscript><p class="help">LinkEye needs JavaScript to follow links.</p></noscript>
-
-        <p class="examples">
-          Not sure? See an example:
-          <a href="#example=likely-scam">a fake parcel text</a>,
-          <a href="#example=be-careful">a link to be careful with</a>,
-          <a href="#example=looks-safe">a normal link</a>.
-        </p>
       </section>
 
       <section class="results" aria-labelledby="results-title">
-        <h2 id="results-title" class="sr-only">Result</h2>
-        <div id="empty" class="empty">
-          <svg class="empty__lens" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
-            <circle class="lens__outer" cx="48" cy="48" r="44" />
-            <circle class="lens__inner" cx="48" cy="48" r="28" />
-            <circle class="lens__pupil" cx="48" cy="48" r="12" />
-          </svg>
-          <p class="empty__title">No link checked yet.</p>
-          <p class="empty__text">Paste one and you will see every stop it makes before it lands.</p>
+        <div class="results__head">
+          <h2 id="results-title" class="results__title">Example</h2>
+          <div class="t-tabs" role="group" aria-label="Examples">
+            <span class="t-tabs-pill" aria-hidden="true"></span>
+            <button class="t-tab" type="button" data-example="likely-scam" aria-pressed="true">Likely scam</button>
+            <button class="t-tab" type="button" data-example="be-careful" aria-pressed="false">Be careful</button>
+            <button class="t-tab" type="button" data-example="looks-safe" aria-pressed="false">Looks safe</button>
+          </div>
         </div>
+        <p id="results-note" class="note results__note">Sample data, not a live check.</p>
         <div id="view" class="view" data-view="empty"></div>
       </section>
+
       <div id="status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
     </main>
+
+    <section class="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <h2 id="how-title">How LinkEye checks a link</h2>
+        <ol class="route">
+          <li class="route__stop">
+            <span class="route__node" aria-hidden="true">1</span>
+            <h3 class="route__name">Follow</h3>
+            <p class="route__text">
+              Our server follows the link one stop at a time, up to 10 stops. Nothing opens on your phone.
+            </p>
+          </li>
+          <li class="route__stop">
+            <span class="route__node" aria-hidden="true">2</span>
+            <h3 class="route__name">Inspect</h3>
+            <p class="route__text">
+              Every stop is checked for copied brand names, letters from other alphabets, tricks in the address and
+              websites made in the last few days.
+            </p>
+          </li>
+          <li class="route__stop">
+            <span class="route__node" aria-hidden="true">3</span>
+            <h3 class="route__name">Explain</h3>
+            <p class="route__text">You get a verdict in plain words, with the biggest reasons first.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
 
     <section class="legend" aria-labelledby="legend-title">
       <div class="wrap">

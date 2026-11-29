@@ -62,6 +62,30 @@ function reveal<T extends HTMLElement>(el: T, i: number): T {
   return el;
 }
 
+/** A result panel starts closed; main.ts opens it on the next frame so the panel-reveal transition runs. */
+function panel<T extends HTMLElement>(el: T): T {
+  el.classList.add('t-panel-slide');
+  el.setAttribute('data-open', 'false');
+  return el;
+}
+
+/**
+ * Splits a host into the part anyone can write (muted) and the registrable domain that says who really
+ * runs the site (highlighted). "royalmail.com.secure-login.example" becomes
+ * "royalmail.com." + "secure-login.example".
+ */
+function hostEl(host: string, domain: string, cls = 'host'): HTMLSpanElement {
+  const sub = domain && host.endsWith(domain) ? host.slice(0, host.length - domain.length) : '';
+  const reg = sub ? domain : host;
+  return h('span', { class: cls }, sub ? h('span', { class: 'host__sub' }, sub) : null, h('span', { class: 'host__reg' }, reg));
+}
+
+/** True when the part before the domain could fool someone. "www." on its own can't. */
+function hasDecoy(host: string, domain: string): boolean {
+  const sub = host.endsWith(domain) ? host.slice(0, host.length - domain.length) : '';
+  return sub !== '' && sub !== 'www.';
+}
+
 function flagList(flags: Flag[], cls = 'flags'): HTMLUListElement {
   return h(
     'ul',
@@ -105,7 +129,7 @@ function hopItem(hop: Hop, total: number, i: number): HTMLLIElement {
       h(
         'div',
         { class: 'hop__body' },
-        h('p', { class: 'hop__host' }, h('span', { class: 'sr-only' }, `Step ${hop.n} of ${total}: `), hop.host),
+        h('p', { class: 'hop__host' }, h('span', { class: 'sr-only' }, `Step ${hop.n} of ${total}: `), hostEl(hop.host, hop.domain)),
         h('p', { class: 'hop__meta' }, h('span', { class: 'tag' }, KIND[hop.kind]), h('span', { class: 'code' }, status)),
         h('p', { class: 'hop__note' }, hop.note),
         hop.flags.length ? flagList(hop.flags, 'flags flags--tight') : null,
@@ -167,7 +191,7 @@ function actions(link: LinkResult): HTMLElement {
     h(
       'div',
       { class: 'actions' },
-      h('button', { type: 'button', class: 'btn btn--quiet', 'data-copy': link.finalUrl }, h('span', { class: 'btn__label' }, 'Copy link')),
+      h('button', { type: 'button', class: 'btn btn--quiet', 'data-copy': link.finalUrl }, h('span', { class: 'btn__label t-text-swap' }, 'Copy link')),
       open ? h('a', { class: 'btn btn--quiet', href: open, target: '_blank', rel: 'noopener noreferrer' }, 'Open anyway') : null,
     ),
     open ? h('p', { class: 'help' }, 'Opens in a new tab. Only continue if you were expecting this link.') : null,
@@ -179,7 +203,12 @@ function section(...kids: Child[]): HTMLElement {
 }
 
 function linkBody(link: LinkResult): HTMLElement[] {
-  const finalHost = link.hops.at(-1)?.host ?? '';
+  const last = link.hops.at(-1);
+  const host = last?.host ?? '';
+  const domain = last?.domain ?? host;
+  const lensNote = hasDecoy(host, domain)
+    ? `The real website is ${domain}. Anything written before it is only a label, and anyone can put a brand name there.`
+    : `The real website is ${domain}.`;
   return [
     section(
       h('h4', { class: 'label' }, link.reasons.length ? 'Why' : 'What we checked'),
@@ -189,7 +218,8 @@ function linkBody(link: LinkResult): HTMLElement[] {
     ),
     section(
       h('h4', { class: 'label' }, 'It ends up at'),
-      h('p', { class: 'host host--lg' }, finalHost),
+      h('p', { class: 'lens' }, hostEl(host, domain)),
+      h('p', { class: 'lens__note' }, lensNote),
       h('p', { class: 'url' }, link.finalUrl),
       h('p', { class: 'help' }, 'We don’t open it for you.'),
       actions(link),
@@ -200,7 +230,6 @@ function linkBody(link: LinkResult): HTMLElement[] {
 }
 
 function sourceNote(source: Source): HTMLElement | null {
-  if (source === 'example') return section(h('p', { class: 'note' }, 'Example result with sample data. This is not a live check.'));
   if (source === 'qr') {
     return section(
       h('p', { class: 'note' }, 'Read from your image. The image stayed on your device. If this code was on a sign, check it hasn’t been stuck over another one.'),
@@ -210,7 +239,7 @@ function sourceNote(source: Source): HTMLElement | null {
 }
 
 function singleResult(link: LinkResult, source: Source): HTMLElement {
-  return reveal(
+  return panel(
     h(
       'article',
       { class: `result result--${link.level}` },
@@ -229,12 +258,12 @@ function singleResult(link: LinkResult, source: Source): HTMLElement {
       sourceNote(source),
       ...linkBody(link),
     ),
-    0,
   );
 }
 
 function linkItem(link: LinkResult, open: boolean): HTMLLIElement {
   const host = link.hops.at(-1)?.host ?? '';
+  const domain = link.hops.at(-1)?.domain ?? host;
   return h(
     'li',
     {},
@@ -245,7 +274,7 @@ function linkItem(link: LinkResult, open: boolean): HTMLLIElement {
         'summary',
         {},
         verdictMark(link.level, 'vmark link-item__mark'),
-        h('span', { class: 'link-item__text' }, h('span', { class: 'host' }, host), h('span', { class: 'link-item__verdict' }, LABEL[link.level])),
+        h('span', { class: 'link-item__text' }, hostEl(host, domain), h('span', { class: 'link-item__verdict' }, LABEL[link.level])),
         chevron(),
       ),
       h('div', { class: 'link-item__body' }, h('p', { class: 'verdict__summary' }, link.summary), ...linkBody(link)),
@@ -256,7 +285,7 @@ function linkItem(link: LinkResult, open: boolean): HTMLLIElement {
 function multiResult(links: LinkResult[], source: Source): HTMLElement {
   const sorted = [...links].sort((a, b) => RANK[b.level] - RANK[a.level]);
   const worst = sorted[0]?.level ?? 'safe';
-  return reveal(
+  return panel(
     h(
       'article',
       { class: 'multi' },
@@ -269,7 +298,6 @@ function multiResult(links: LinkResult[], source: Source): HTMLElement {
       sourceNote(source),
       h('ul', { class: 'links' }, ...sorted.map((link, i) => linkItem(link, i === 0))),
     ),
-    0,
   );
 }
 
@@ -290,7 +318,7 @@ function checking(hop: number, host: string): HTMLElement {
 
 function errorPanel(code: ErrorCode, partial?: LinkResult): HTMLElement {
   const e = ERRORS[code];
-  return reveal(
+  return panel(
     h(
       'article',
       { class: 'result result--careful result--notice' },
@@ -312,7 +340,6 @@ function errorPanel(code: ErrorCode, partial?: LinkResult): HTMLElement {
         ? section(h('h4', { class: 'label' }, e.partial ?? 'What we could check'), reasonList(partial.reasons), trace(partial.hops))
         : null,
     ),
-    0,
   );
 }
 
@@ -334,8 +361,7 @@ export function describe(view: View): string {
   }
 }
 
-export function draw(root: HTMLElement, emptyState: HTMLElement, view: View): void {
-  emptyState.hidden = view.kind !== 'empty';
+export function draw(root: HTMLElement, view: View): void {
   root.setAttribute('data-view', view.kind);
   switch (view.kind) {
     case 'empty':

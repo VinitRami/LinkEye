@@ -78,11 +78,16 @@ npm run contrast      # WCAG contrast and sRGB gamut for every colour token
 npm run build         # production build to dist/
 npm run build:demo    # build with the ?demo=<state> design states, to dist-demo/
 npm run test:e2e      # builds the demo, serves it with the real CSP, runs Playwright
+npm run og            # renders design/og-source.html to public/og.png (1200 x 630)
 ```
 
 Screenshots land in `design/screenshots/` (git-ignored). Lint, unit tests and the SSRF suite arrive in
 Phase 2. Design rules and states are in `docs/DESIGN.md`. Every colour and font comes from
 `src/styles/tokens.css`; never write a raw colour or font name anywhere else.
+
+Design skills: the owner wants Hallmark, Taste, Frontend Design, UX Designer, UI UX Pro Max, Theme
+Factory, Transitions.dev, Canvas Design, App Store Screenshots and Web Artifacts used on UI work, each for
+its own job. Hallmark wins on conflicts. `docs/DESIGN.md` records what each one decided.
 
 ## Where things are
 

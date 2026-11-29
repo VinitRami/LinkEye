@@ -14,6 +14,11 @@ export interface Hop {
   n: number;
   /** Host as it should be shown. Punycode is shown as is, never decoded into lookalike letters. */
   host: string;
+  /**
+   * The registrable domain (eTLD+1) at the end of `host`, the part that says who really runs the site.
+   * Shown highlighted, with everything before it muted, following Chromium's URL display rules.
+   */
+  domain: string;
   kind: HopKind;
   /** HTTP status, or null when the site did not answer. */
   status: number | null;

@@ -166,3 +166,41 @@ Checked 2026-11-29 on npm and nodejs.org. Every version is pinned exactly and th
   runs 22.23.5. `engines` says `>=22.12` for Vite 8. The Vercel Function's runtime gets picked in Phase 2,
   after checking which versions Vercel supports on Hobby.
 - **Design system and states:** see `docs/DESIGN.md`.
+
+## D-004: Design skills from the owner's list (Phase 3, second pass)
+
+Checked 2026-11-29. The owner asked for nine skills: Taste, Frontend Design, UX Designer, App Store,
+UI UX Pro Max, Theme Factory, Transitions.dev, Canvas Design and Web Artifacts. Five were already
+installed. The other four were found, read and pinned the same way as D-001: each repo cloned into its own
+directory, every file type listed, network hosts and exec signals searched, nothing run.
+
+| Skill | Source and pin | Licence | Footprint | Decision |
+|---|---|---|---|---|
+| **Frontend Design** | Anthropic Directory `frontend-design` 1.1.1, `1.1.1-0fbfda5a91f4` (claude-plugins-official) | Apache-2.0 | One SKILL.md, no hooks or scripts. `diff -r` against the vetted copy: identical | Installed (local scope) |
+| **UX Designer** | `szilu/ux-designer-skill` `342ccb82` (2026-11-15) | MIT | SKILL.md and 34 reference docs. No scripts; hosts are only doc links | Installed to `~/.claude/skills/ux-designer` from the vetted checkout |
+| **Transitions.dev** | `jakubantalik/transitions.dev` `43d4cf88` (2026-11-28) | Transitions.dev licence (custom) | `transitions-dev` and `transitions-polish`: CSS snippets in markdown. No scripts in the skills | Installed to `~/.claude/skills/` from the vetted checkout. Free tier only |
+| **App Store Screenshots** | `ParthJadhav/app-store-screenshots` `e889033b` (2026-11-07) | MIT | SKILL.md, a Next.js template, a simulator capture script. Its flow runs `bun install` and a dev server | Installed (inert until used). Template not scaffolded yet |
+
+Notes:
+
+- **Transitions.dev licence.** Free transitions and skills may be used, modified and shipped in personal and
+  commercial projects. The library itself may not be redistributed as a competing product. LinkEye uses
+  four adapted snippets inside its own stylesheet, each marked with a comment; the skill files are not
+  copied into this repo. Paid Pro and Business plans are not used. The repo's last commit is one day old;
+  the 14-day rule is about npm packages, and these snippets were read and adapted by hand, not executed.
+- **App Store Screenshots** is built for App Store and Google Play listings. LinkEye has neither. Its copy
+  rules were used to write `design/install-screenshots.md` for the PWA install sheet. The Next.js editor
+  will be scaffolded in the PWA phase, after its dependencies are vetted.
+- **UI UX Pro Max** ran its own `scripts/search.py`. Checked first: no network calls, no subprocess, no
+  eval. It has to run without `python3 -I` because it imports its own sibling module.
+- **Web Artifacts** scaffolds React and shadcn. LinkEye is plain TypeScript, so its bundling idea was used:
+  the production build was inlined into one file and published as a private artifact for review.
+- How each skill shaped the design, and how conflicts were settled: `docs/DESIGN.md`.
+
+## D-005: Display font
+
+Checked 2026-11-29. Fraunces is dropped. Headings now use Atkinson Hyperlegible Next at 800, so the site
+uses one family plus its mono. Reasons: Taste lists Fraunces as the most over-used model serif, Frontend
+Design asks for a deliberate face, and Atkinson's purpose (telling confusable letters apart) is LinkEye's
+purpose. `@fontsource-variable/fraunces` was uninstalled the same day, so it is out of `package.json` and
+the lockfile as well as the build.

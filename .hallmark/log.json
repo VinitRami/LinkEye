@@ -3,11 +3,22 @@
     "date": "2026-11-29",
     "macrostructure": "Workbench",
     "theme": "custom",
+    "theme_axes": "light / humanist-sans / cool",
+    "vibe": "optician's chart, calm, plain-spoken, precise",
+    "enrichment": "live component preview",
+    "nav": "N1a",
+    "footer": "Ft2",
+    "brief": "LinkEye second pass: Atkinson single family, address under the lens, example tabs"
+  },
+  {
+    "date": "2026-11-29",
+    "macrostructure": "Workbench",
+    "theme": "custom",
     "theme_axes": "light / roman-serif / cool",
     "vibe": "optician's chart, calm, plain-spoken, precise",
     "enrichment": "none",
     "nav": "N1a",
     "footer": "Ft2",
-    "brief": "LinkEye · see where a link goes before you tap it"
+    "brief": "LinkEye \u00b7 see where a link goes before you tap it"
   }
 ]

@@ -22,6 +22,7 @@ export const scam: LinkResult = {
     {
       n: 1,
       host: 'rml-track.example',
+      domain: 'rml-track.example',
       kind: 'shortener',
       status: 301,
       note: shortenerNote,
@@ -29,22 +30,27 @@ export const scam: LinkResult = {
     },
     {
       n: 2,
-      host: 'royalmail.com.secure-login.example',
-      kind: 'redirect',
+      host: 'go.parcel-track.example',
+      domain: 'parcel-track.example',
+      kind: 'tracking',
       status: 302,
-      note: sentOn,
-      flags: [{ severity: 'danger', text: 'Brand name used as a decoy' }],
+      note: trackingNote,
+      flags: [],
     },
     {
       n: 3,
-      host: 'secure-login.example',
+      host: 'royalmail.com.secure-login.example',
+      domain: 'secure-login.example',
       kind: 'final',
       status: 200,
       note: landing,
-      flags: [{ severity: 'danger', text: 'Registered 2 days ago' }],
+      flags: [
+        { severity: 'danger', text: 'Brand name used as a decoy' },
+        { severity: 'danger', text: 'Registered 2 days ago' },
+      ],
     },
   ],
-  finalUrl: 'https://secure-login.example/pay/redelivery?ref=RM48213',
+  finalUrl: 'https://royalmail.com.secure-login.example/pay/redelivery?ref=RM48213',
 };
 
 export const careful: LinkResult = {
@@ -58,6 +64,7 @@ export const careful: LinkResult = {
     {
       n: 1,
       host: 'go.example',
+      domain: 'go.example',
       kind: 'shortener',
       status: 301,
       note: shortenerNote,
@@ -66,6 +73,7 @@ export const careful: LinkResult = {
     {
       n: 2,
       host: 'news-offers.example',
+      domain: 'news-offers.example',
       kind: 'final',
       status: 200,
       note: landing,
@@ -80,8 +88,8 @@ export const safe: LinkResult = {
   summary: 'We followed this link and found no red flags.',
   reasons: [],
   hops: [
-    { n: 1, host: 'gov.uk', kind: 'start', status: 301, note: sentOn, flags: [] },
-    { n: 2, host: 'www.gov.uk', kind: 'final', status: 200, note: landing, flags: [] },
+    { n: 1, host: 'gov.uk', domain: 'gov.uk', kind: 'start', status: 301, note: sentOn, flags: [] },
+    { n: 2, host: 'www.gov.uk', domain: 'gov.uk', kind: 'final', status: 200, note: landing, flags: [] },
   ],
   finalUrl: 'https://www.gov.uk/',
 };
@@ -95,17 +103,18 @@ export const long: LinkResult = {
     { severity: 'warn', text: 'The final website was registered 31 days ago.' },
   ],
   hops: [
-    { n: 1, host: 'ads-1.example', kind: 'tracking', status: 302, note: trackingNote, flags: [] },
-    { n: 2, host: 'click.track.example', kind: 'tracking', status: 302, note: trackingNote, flags: [] },
-    { n: 3, host: 'redir.example', kind: 'redirect', status: 301, note: sentOn, flags: [] },
-    { n: 4, host: 'cdn-hop.example', kind: 'redirect', status: 302, note: sentOn, flags: [] },
-    { n: 5, host: 'go.partner.example', kind: 'tracking', status: 302, note: trackingNote, flags: [] },
-    { n: 6, host: 'offer-path.example', kind: 'redirect', status: 307, note: sentOn, flags: [] },
-    { n: 7, host: 'landing-pre.example', kind: 'redirect', status: 302, note: sentOn, flags: [] },
-    { n: 8, host: 'lp.deals.example', kind: 'redirect', status: 301, note: sentOn, flags: [] },
+    { n: 1, host: 'ads-1.example', domain: 'ads-1.example', kind: 'tracking', status: 302, note: trackingNote, flags: [] },
+    { n: 2, host: 'click.track.example', domain: 'track.example', kind: 'tracking', status: 302, note: trackingNote, flags: [] },
+    { n: 3, host: 'redir.example', domain: 'redir.example', kind: 'redirect', status: 301, note: sentOn, flags: [] },
+    { n: 4, host: 'cdn-hop.example', domain: 'cdn-hop.example', kind: 'redirect', status: 302, note: sentOn, flags: [] },
+    { n: 5, host: 'go.partner.example', domain: 'partner.example', kind: 'tracking', status: 302, note: trackingNote, flags: [] },
+    { n: 6, host: 'offer-path.example', domain: 'offer-path.example', kind: 'redirect', status: 307, note: sentOn, flags: [] },
+    { n: 7, host: 'landing-pre.example', domain: 'landing-pre.example', kind: 'redirect', status: 302, note: sentOn, flags: [] },
+    { n: 8, host: 'lp.deals.example', domain: 'deals.example', kind: 'redirect', status: 301, note: sentOn, flags: [] },
     {
       n: 9,
       host: 'deals.example',
+      domain: 'deals.example',
       kind: 'final',
       status: 200,
       note: landing,
@@ -129,6 +138,7 @@ export const lookalike: LinkResult = {
     {
       n: 1,
       host: 'xn--pypal-4ve.example',
+      domain: 'xn--pypal-4ve.example',
       kind: 'final',
       status: 200,
       note: landing,
@@ -146,6 +156,7 @@ export const qr: LinkResult = {
     {
       n: 1,
       host: 'pay-parking.example',
+      domain: 'pay-parking.example',
       kind: 'final',
       status: 200,
       note: landing,
@@ -164,6 +175,7 @@ export const offlinePartial: LinkResult = {
     {
       n: 1,
       host: 'evri-parcel-fee.example',
+      domain: 'evri-parcel-fee.example',
       kind: 'start',
       status: null,
       note: 'Not followed.',
@@ -182,6 +194,7 @@ export const timeoutPartial: LinkResult = {
     {
       n: 1,
       host: 'hmrc-refund-claim.example',
+      domain: 'hmrc-refund-claim.example',
       kind: 'start',
       status: null,
       note: 'Didn’t answer in time.',
@@ -200,6 +213,7 @@ export const blockedPartial: LinkResult = {
     {
       n: 1,
       host: '192.168.0.1',
+      domain: '192.168.0.1',
       kind: 'start',
       status: null,
       note: 'A private network address. We don’t connect to these.',

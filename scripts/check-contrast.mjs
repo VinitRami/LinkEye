@@ -76,6 +76,8 @@ const pairs = [
   ['accent-ink', 'accent', text, 'primary button label'],
   ['accent-ink', 'accent-hover', text, 'primary button label, hover'],
   ['ink', 'paper-3', text, 'text on the offline banner'],
+  ['ink-2', 'paper-3', text, 'example tab labels on the tab bar'],
+  ['muted', 'paper', text, 'muted part of an address (before the real domain)'],
   ['focus', 'paper', ui, 'focus ring on the page'],
   ['focus', 'paper-2', ui, 'focus ring on a panel'],
   ['edge', 'paper', ui, 'input and button outline'],

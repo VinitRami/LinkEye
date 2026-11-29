@@ -34,6 +34,8 @@ function watch(page: Page): string[] {
 
 async function settle(page: Page): Promise<void> {
   await page.evaluate(() => document.fonts.ready);
+  // the result panel opens one frame after it is drawn (transitions.dev panel reveal)
+  await page.waitForFunction(() => !document.querySelector('.t-panel-slide[data-open="false"]'));
 }
 
 for (const colorScheme of schemes) {
@@ -50,10 +52,11 @@ for (const colorScheme of schemes) {
           const layout = await page.evaluate(() => {
             const wrapped: string[] = [];
             const small: string[] = [];
-            for (const el of document.querySelectorAll<HTMLElement>('.btn, .nav__links a, .foot__links a, .examples a')) {
+            for (const el of document.querySelectorAll<HTMLElement>('.btn, .t-tab, .nav__links a, .foot__links a')) {
               const label = (el.textContent ?? '').trim().slice(0, 30);
+              if (el.getClientRects().length === 0) continue; // not rendered (e.g. example tabs during a live check)
               if (el.getClientRects().length > 1) wrapped.push(label);
-              if (!el.matches('.examples a') && el.getBoundingClientRect().height < 44) small.push(label);
+              if (el.getBoundingClientRect().height < 44) small.push(label);
               if (el.matches('.btn') && el.getBoundingClientRect().height > 56) wrapped.push(`${label} (tall)`);
             }
             return {
@@ -89,21 +92,38 @@ test.describe('laptop fold', () => {
 test.describe('behaviour at 375px', () => {
   test.use({ viewport: { width: 375, height: 780 } });
 
-  test('an example result never makes the destination clickable, except Open anyway on a safe one', async ({ page }) => {
+  test('examples are tabs, and only a safe result offers Open anyway', async ({ page }) => {
     const problems = watch(page);
     await page.goto('/');
-
-    await page.getByRole('link', { name: 'a fake parcel text' }).click();
-    await expect(page.getByRole('heading', { name: 'Likely scam' })).toBeFocused();
+    await expect(page.getByRole('heading', { name: 'Likely scam' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Likely scam' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('link', { name: 'Open anyway' })).toHaveCount(0);
-    await expect(page.locator('.host--lg a, .url a')).toHaveCount(0);
+    await expect(page.locator('.lens a, .url a, .hop__host a')).toHaveCount(0);
 
-    await page.getByRole('link', { name: 'a normal link' }).click();
-    await expect(page.getByRole('heading', { name: 'Looks safe' })).toBeFocused();
+    await page.getByRole('button', { name: 'Looks safe' }).click();
+    await expect(page.getByRole('heading', { name: 'Looks safe' })).toBeVisible();
     const open = page.getByRole('link', { name: 'Open anyway' });
     await expect(open).toHaveAttribute('rel', 'noopener noreferrer');
     await expect(open).toHaveAttribute('target', '_blank');
+    expect(page.url()).toContain('#example=looks-safe');
     expect(problems).toEqual([]);
+  });
+
+  test('the address under the lens mutes the decoy and highlights the real website', async ({ page }) => {
+    await page.goto('/');
+    const lens = page.locator('.lens');
+    await expect(lens.locator('.host__sub')).toHaveText('royalmail.com.');
+    await expect(lens.locator('.host__reg')).toHaveText('secure-login.example');
+    await expect(page.locator('.lens__note')).toContainText('The real website is secure-login.example');
+  });
+
+  test('Copy link puts the address on the clipboard and swaps its label', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Copy link' }).click();
+    await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toBe('https://royalmail.com.secure-login.example/pay/redelivery?ref=RM48213');
   });
 
   test('an empty submit explains itself and marks the field', async ({ page }) => {
@@ -111,6 +131,7 @@ test.describe('behaviour at 375px', () => {
     await page.getByRole('button', { name: 'Check' }).click();
     await expect(page.locator('#input-help')).toContainText('Nothing to check yet');
     await expect(page.locator('#input')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#input')).toHaveClass(/is-error/);
     await expect(page.locator('#input')).toBeFocused();
   });
 
@@ -119,6 +140,7 @@ test.describe('behaviour at 375px', () => {
     await page.locator('#input').fill('https://example.com/a');
     await page.getByRole('button', { name: 'Check' }).click();
     await expect(page.getByRole('heading', { name: 'Checking isn’t switched on yet.' })).toBeVisible({ timeout: 4000 });
+    await expect(page.locator('#results-title')).toHaveText('Your result');
   });
 
   test('the first Tab stop is the skip link and focus is drawn at once', async ({ page }) => {

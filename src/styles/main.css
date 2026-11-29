@@ -1,10 +1,11 @@
 /* Hallmark · genre: editorial · macrostructure: Workbench · nav: N1a (two real destinations) · footer: Ft2
- * theme: custom (see tokens.css) · enrichment: none (hand-built SVG lens mark) · motion: hop ring + one reveal
- * pre-emit critique: P5 H4 E4 S5 R4 V5 · contrast: pass (40–41) · slop: pass (42–45)
+ * theme: custom (see tokens.css) · enrichment: live component preview (Example panel) + hand-built SVG lens mark
+ * signature: the address under the lens (registrable domain highlighted, the rest muted)
+ * motion: result panel reveal + hop ring, plus user-triggered tabs slide, text swap, error shake (transitions.dev)
+ * pre-emit critique: P5 H5 E4 S5 R4 V5 · contrast: pass (40–41) · slop: pass (42–45)
  * honest: pass (46) · chrome: pass (47) · tokens: pass (48) · responsive: pass (49) · icons: pass (30)
  * mobile: pass (34, 49, 50–57)
  */
-@import '@fontsource-variable/fraunces/opsz.css';
 @import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
 @import '@fontsource-variable/atkinson-hyperlegible-mono/wght.css';
 @import './tokens.css';
@@ -42,6 +43,7 @@ body {
 h1,
 h2,
 h3,
+h4,
 p,
 ul,
 ol,
@@ -137,7 +139,7 @@ a {
   --wash: var(--color-scam-wash);
 }
 
-/* ---------- Nav (N9, edge-aligned) ---------- */
+/* ---------- Nav (N1a: wordmark and the two real destinations) ---------- */
 .nav {
   display: flex;
   align-items: center;
@@ -152,8 +154,8 @@ a {
   gap: var(--space-xs);
   min-height: 2.75rem;
   color: var(--color-ink);
-  font: 700 var(--text-md) / 1 var(--font-display);
-  letter-spacing: -0.015em;
+  font: 800 var(--text-md) / 1 var(--font-display);
+  letter-spacing: -0.02em;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -222,7 +224,7 @@ a {
   display: none;
 }
 
-/* ---------- Stage: the instrument and its result ---------- */
+/* ---------- Stage: headline across the top, the form and the result side by side ---------- */
 .stage {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -233,31 +235,43 @@ a {
 @media (min-width: 60rem) {
   .stage {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--space-2xl);
+    grid-template-areas:
+      'hero hero'
+      'check results';
+    column-gap: var(--space-2xl);
+    row-gap: var(--space-xl);
     align-items: start;
     padding-top: var(--space-xl);
   }
 
-  .intro {
+  .hero {
+    grid-area: hero;
+  }
+
+  .check-area {
+    grid-area: check;
     position: sticky;
     top: var(--space-lg);
   }
+
+  .results {
+    grid-area: results;
+  }
 }
 
-.intro h1 {
+.hero h1 {
   font-size: var(--text-display);
+  font-weight: 800;
   line-height: 1.06;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
 }
 
 .lede {
   max-width: 52ch;
   margin-top: var(--space-md);
+  font-size: var(--text-md);
+  line-height: 1.4;
   color: var(--color-ink-2);
-}
-
-.check {
-  margin-top: var(--space-lg);
 }
 
 .field-label {
@@ -297,7 +311,8 @@ textarea:focus-visible {
   border-radius: var(--radius-m);
 }
 
-textarea[aria-invalid='true'] {
+textarea[aria-invalid='true'],
+.t-input.is-error {
   border-color: var(--color-scam-ink);
 }
 
@@ -391,66 +406,27 @@ textarea[aria-invalid='true'] {
   outline-offset: 2px;
 }
 
-.examples {
-  margin-top: var(--space-lg);
-  font-size: var(--text-sm);
-  color: var(--color-ink-2);
-  line-height: 1.9;
+/* ---------- Result panel: an example until you check your own link ---------- */
+.results__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
 }
 
-.examples a {
-  white-space: nowrap;
+.results__title {
+  font-size: var(--text-xl);
+  line-height: 1.1;
 }
 
-/* ---------- Empty state (wide screens only; on a phone the form is the page) ---------- */
-.empty {
-  display: none;
+.results__note {
+  margin-top: var(--space-xs);
+  min-height: 1lh;
 }
 
-@media (min-width: 60rem) {
-  .empty {
-    display: grid;
-    justify-items: start;
-    gap: var(--space-xs);
-    padding: var(--space-xl);
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-m);
-  }
-
-  .empty[hidden] {
-    display: none;
-  }
-}
-
-.empty__lens {
-  width: 6rem;
-  height: 6rem;
-  margin-bottom: var(--space-xs);
-}
-
-.lens__outer {
-  fill: none;
-  stroke: var(--color-edge);
-  stroke-width: 2;
-}
-
-.lens__inner {
-  fill: none;
-  stroke: var(--color-rule);
-  stroke-width: 2;
-}
-
-.lens__pupil {
-  fill: var(--color-paper-3);
-}
-
-.empty__title {
-  font: 700 var(--text-md) / 1.2 var(--font-display);
-}
-
-.empty__text {
-  max-width: 45ch;
-  color: var(--color-ink-2);
+.view {
+  margin-top: var(--space-md);
 }
 
 /* ---------- Result ---------- */
@@ -491,6 +467,7 @@ textarea[aria-invalid='true'] {
 
 .verdict__label {
   font-size: var(--text-xl);
+  font-weight: 800;
   line-height: 1.1;
   color: var(--tone);
 }
@@ -537,19 +514,59 @@ textarea[aria-invalid='true'] {
   color: var(--color-ink-2);
 }
 
+/* ---------- The address under the lens (the signature) ----------
+ * The registrable domain is the part that says who runs the site. It is set large and dark with a
+ * highlighter band behind its x-height. Anything before it is muted, because anyone can write a
+ * brand name there. */
 .host {
   font-family: var(--font-mono);
   overflow-wrap: anywhere;
 }
 
-.host--lg {
+.host__sub {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.host__reg {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.lens {
+  margin-top: var(--space-2xs);
+}
+
+.lens .host {
   font-size: var(--text-md);
-  line-height: 1.25;
-  font-weight: 600;
+  line-height: 1.35;
+}
+
+.lens .host__reg {
+  padding-inline: var(--space-3xs);
+  background: linear-gradient(180deg, transparent 38%, var(--wash) 38%, var(--wash) 92%, transparent 92%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* On a phone the label part gets its own muted line, so the real domain never breaks across two. */
+.lens .host__sub {
+  display: block;
+}
+
+@media (min-width: 45rem) {
+  .lens .host__sub {
+    display: inline;
+  }
+}
+
+.lens__note {
+  margin-top: var(--space-xs);
+  max-width: 60ch;
 }
 
 .url {
-  margin-top: var(--space-2xs);
+  margin-top: var(--space-sm);
   font: 400 var(--text-sm) / 1.45 var(--font-mono);
   color: var(--color-ink-2);
   overflow-wrap: anywhere;
@@ -689,8 +706,6 @@ textarea[aria-invalid='true'] {
 }
 
 .hop__host {
-  font-family: var(--font-mono);
-  font-weight: 600;
   overflow-wrap: anywhere;
   padding-top: var(--space-2xs);
 }
@@ -748,6 +763,7 @@ summary {
 
 .overview__title {
   font-size: var(--text-xl);
+  font-weight: 800;
   line-height: 1.1;
 }
 
@@ -825,7 +841,7 @@ summary {
 }
 
 .link-item[open] .chev {
-  transform: rotate(180deg);
+  transform: scaleY(-1);
 }
 
 .link-item__body > .verdict__summary {
@@ -891,15 +907,108 @@ summary {
   }
 }
 
-/* ---------- Legend: the optician's chart ---------- */
-.legend {
+/* ---------- How it works: three stops on a route ---------- */
+.how {
   border-top: 1px solid var(--color-rule);
   padding-block: var(--space-xl) var(--space-2xl);
 }
 
+.how h2,
 .legend h2 {
   font-size: var(--text-xl);
   line-height: 1.1;
+}
+
+.route {
+  display: grid;
+  gap: var(--space-lg);
+  margin: var(--space-lg) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.route__stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  column-gap: var(--space-md);
+  /* stops with less text must not spread their rows out, or the headings stop lining up */
+  align-content: start;
+}
+
+/* The rail between stops: down the side on a phone, across the top on a wide screen. */
+.route__stop::before {
+  content: '';
+  position: absolute;
+  left: calc(1.25rem - 1px);
+  top: 2.5rem;
+  bottom: calc(var(--space-lg) * -1);
+  width: 2px;
+  background: var(--color-rule);
+}
+
+.route__stop:last-child::before {
+  display: none;
+}
+
+.route__node {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  background: var(--color-paper);
+  color: var(--color-accent);
+  font: 700 var(--text-base) / 1 var(--font-mono);
+}
+
+.route__name {
+  font-size: var(--text-md);
+  line-height: 1.2;
+  padding-top: var(--space-xs);
+}
+
+.route__text {
+  margin-top: var(--space-2xs);
+  max-width: 48ch;
+  color: var(--color-ink-2);
+}
+
+@media (min-width: 45rem) {
+  .route {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: var(--space-xl);
+  }
+
+  .route__stop {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-sm);
+  }
+
+  .route__stop::before {
+    left: 2.5rem;
+    right: calc(var(--space-xl) * -1);
+    top: calc(1.25rem - 1px);
+    bottom: auto;
+    width: auto;
+    height: 2px;
+  }
+
+  .route__node {
+    grid-row: auto;
+  }
+
+  .route__name {
+    padding-top: 0;
+  }
+}
+
+/* ---------- Legend: the optician's chart ---------- */
+.legend {
+  border-top: 1px solid var(--color-rule);
+  padding-block: var(--space-xl) var(--space-2xl);
 }
 
 .chart {
@@ -927,7 +1036,7 @@ summary {
 }
 
 .chart__name {
-  font: 700 var(--text-md) / 1.2 var(--font-display);
+  font: 800 var(--text-md) / 1.2 var(--font-display);
   color: var(--tone);
 }
 
@@ -991,8 +1100,9 @@ summary {
 
 .prose h1 {
   font-size: var(--text-display);
+  font-weight: 800;
   line-height: 1.06;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
 }
 
 .prose h2 {
@@ -1026,7 +1136,7 @@ summary {
   overflow-wrap: anywhere;
 }
 
-/* ---------- One entrance: results and their stops settle in ---------- */
+/* ---------- One entrance: the stops on a route settle in after the panel ---------- */
 .reveal {
   animation: reveal var(--dur-long) var(--ease-out) both;
   animation-delay: min(calc(var(--i, 0) * 60ms), 480ms);
@@ -1052,5 +1162,172 @@ summary {
   .btn,
   .ring__seg {
     transition: none;
+  }
+}
+
+/* =====================================================================================
+ * Transitions adapted from transitions.dev (free tier, used under its licence: see
+ * docs/DECISIONS.md D-004). Each block keeps its reduced-motion guard. Changes from the
+ * originals are marked. Values come from the --tabs-*, --text-swap-*, --panel-* and
+ * --shake-* tokens in tokens.css.
+ * ===================================================================================== */
+
+/* transitions.dev · 16 Tabs sliding. Changed: 44 px targets instead of 30 px (touch target rule),
+ * aria-pressed toggle buttons instead of tabs, a visible pill border for contrast, and 4 px
+ * gaps from the spacing scale instead of 3 px. */
+.t-tabs {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs);
+  border-radius: 48px;
+  background: var(--tabs-bar-bg);
+}
+.t-tab {
+  position: relative;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  height: 2.75rem;
+  padding: var(--space-2xs) var(--space-md);
+  color: var(--tabs-text-muted);
+  font: 700 var(--text-sm) / 1 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  border-radius: 48px;
+  z-index: 1;
+  transition: color var(--tabs-dur) var(--tabs-ease);
+}
+.t-tab:not([aria-pressed='true']):hover,
+.t-tab[aria-pressed='true'] {
+  color: var(--tabs-text-active);
+}
+.t-tabs-pill {
+  position: absolute;
+  top: var(--space-2xs);
+  left: 0;
+  height: 2.75rem;
+  width: 0;
+  background: var(--tabs-pill-bg);
+  border: 1px solid var(--color-edge);
+  border-radius: 48px;
+  transform: translateX(0);
+  transition:
+    transform var(--tabs-dur) var(--tabs-ease),
+    width var(--tabs-dur) var(--tabs-ease);
+  will-change: transform, width;
+  z-index: 0;
+  pointer-events: none;
+}
+/* Once a real check runs, the examples step aside so they can't be mistaken for a filter on the result. */
+.t-tabs[data-live] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-tabs-pill,
+  .t-tab {
+    transition: none !important;
+  }
+}
+
+/* transitions.dev · 04 Text states swap. Used on the Copy link label. */
+.t-text-swap {
+  display: inline-block;
+  transform: translateY(0);
+  filter: blur(0);
+  opacity: 1;
+  transition:
+    transform var(--text-swap-dur) var(--text-swap-ease),
+    filter var(--text-swap-dur) var(--text-swap-ease),
+    opacity var(--text-swap-dur) var(--text-swap-ease);
+  will-change: transform, filter, opacity;
+}
+.t-text-swap.is-exit {
+  transform: translateY(calc(var(--text-swap-translate-y) * -1));
+  filter: blur(var(--text-swap-blur));
+  opacity: 0;
+}
+.t-text-swap.is-enter-start {
+  transform: translateY(var(--text-swap-translate-y));
+  filter: blur(var(--text-swap-blur));
+  opacity: 0;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-text-swap {
+    transition: none !important;
+  }
+}
+
+/* transitions.dev · 07 Panel reveal. Used when a result arrives. Changed: 12 px travel. */
+.t-panel-slide {
+  transform: translateY(var(--panel-translate-y));
+  opacity: 0;
+  filter: blur(var(--panel-blur));
+  pointer-events: none;
+  transition:
+    transform var(--panel-close-dur) var(--panel-ease),
+    opacity var(--panel-close-dur) var(--panel-ease),
+    filter var(--panel-close-dur) var(--panel-ease);
+  will-change: transform, opacity, filter;
+}
+.t-panel-slide[data-open='true'] {
+  transform: translateY(0);
+  opacity: 1;
+  filter: blur(0);
+  pointer-events: auto;
+  transition:
+    transform var(--panel-open-dur) var(--panel-ease),
+    opacity var(--panel-open-dur) var(--panel-ease),
+    filter var(--panel-open-dur) var(--panel-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-panel-slide {
+    transition: none !important;
+  }
+}
+
+/* transitions.dev · 12 Error state shake. Used on the message box. Changed: the error does not
+ * revert on a timer; it stays until the person edits the box, so slow readers don't lose it. */
+.t-input {
+  transition: border-color 150ms var(--ease-out);
+  will-change: transform;
+}
+.t-input.is-error {
+  transition: border-color var(--revert-dur, 280ms) var(--ease-out);
+}
+.t-input.is-shaking {
+  animation: t-input-shake calc(var(--shake-dur-a) * 2 + var(--shake-dur-b) * 2) linear;
+}
+@keyframes t-input-shake {
+  0% {
+    transform: translateX(0);
+    animation-timing-function: var(--shake-ease);
+  }
+  28.57% {
+    transform: translateX(var(--shake-distance));
+    animation-timing-function: var(--shake-ease);
+  }
+  57.14% {
+    transform: translateX(calc(var(--shake-distance) * -1));
+    animation-timing-function: var(--shake-ease);
+  }
+  78.57% {
+    transform: translateX(var(--shake-overshoot));
+    animation-timing-function: var(--shake-ease);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-input {
+    animation: none !important;
+    transform: none !important;
   }
 }
