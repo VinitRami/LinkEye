@@ -38,7 +38,26 @@ export interface LinkResult {
   finalUrl: string;
   /** Some checks could not run (offline, timeout). */
   partial?: boolean;
+  /** The link as found in the text (https:// added when it had no scheme). Set by the server. */
+  input?: string;
+  /** Registrable domain of the last stop, or null for a bare IP address. Set by the server. */
+  domain?: string | null;
+  /** Days since the last stop's domain was registered, or null when unknown. Set by the server. */
+  ageDays?: number | null;
+  /** Why following stopped early, if it did. */
+  stopped?: StopReason | null;
 }
+
+export type StopReason = 'timeout' | 'blocked' | 'port' | 'unreachable' | 'too-many-hops' | 'tls' | 'scheme';
+
+/** The body of a successful POST /api/inspect. */
+export interface InspectResponse {
+  results: LinkResult[];
+  /** Links found beyond the ones checked. */
+  more: number;
+}
+
+export type ApiError = 'invalid' | 'no-link' | 'method' | 'too-large' | 'type' | 'rate' | 'server';
 
 export type Source = 'text' | 'qr' | 'example';
 

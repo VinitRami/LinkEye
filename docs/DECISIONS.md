@@ -204,3 +204,43 @@ uses one family plus its mono. Reasons: Taste lists Fraunces as the most over-us
 Design asks for a deliberate face, and Atkinson's purpose (telling confusable letters apart) is LinkEye's
 purpose. `@fontsource-variable/fraunces` was uninstalled the same day, so it is out of `package.json` and
 the lockfile as well as the build.
+
+## D-006: Engine stack and the backend's dependencies (Phase 2)
+
+Checked 2026-11-30. Each package is pinned to an exact version at least two weeks old, checked for
+install scripts (none), and installed with `--ignore-scripts`.
+
+| Package | Version | Licence | Why | Notes |
+|---|---|---|---|---|
+| `tldts` (+ `tldts-core`) | 7.5.4 (2026-11-15) | MIT | Public Suffix List: the registrable domain | 7.6.4 was published today; not used until it is two weeks old |
+| `vitest` | 5.1.0 (2026-11-02) | MIT | Unit tests and the SSRF suite | Installed with `--legacy-peer-deps` because npm 10.9.9 crashes (`reading 'edgesOut'`) on its optional peers. Its one real peer, `vite`, was already installed. `npm ci` from the lockfile works cleanly |
+| `@biomejs/biome` | 2.6.8 (2026-11-15) | MIT or Apache-2.0 | `npm run lint` | One binary, no plugins |
+
+Not a dependency on purpose:
+
+- IP ranges use Node's built-in `net.BlockList`, not `ipaddr.js`.
+- Requests use `node:http` and `node:https` with a custom `lookup`, not `fetch`, because `fetch` cannot pin
+  the checked address for the connection.
+- RDAP uses the built-in `fetch` (fixed registry hosts from the IANA bootstrap, redirects refused).
+
+GitHub Actions are pinned by commit: `actions/checkout` v7.0.1 `3d3c42e5aac5ba805825da76410c181273ba90b1`
+(2026-07-17), `actions/setup-node` v7.1.0 `949feb2413d6458794dcd2491c4babbbce0c15c1` (2026-10-07).
+
+Threat feeds (URLhaus, Google Web Risk) are not used in v1. Both need an account or a billing account,
+which is the owner's call (`docs/RESEARCH.md`).
+
+### Incident: an unvetted package ran through `npx` (2026-11-30)
+
+While installing Biome, the dev install failed, and the next command, `npx biome --version`, found no
+local `biome` binary. npx then downloaded and ran a different, unrelated package named `biome` (0.3.3, an
+old environment-variable manager) with its dependencies, including `core-js@2`, whose postinstall prints
+a donation banner.
+
+What it did, from reading its code: `--version` printed its version; its start-up code created an empty
+`~/.biome` folder. Nothing in the repo changed (`git status` showed only the intended `package.json` and
+lockfile edits). No credentials are stored in this container's home folder.
+
+Clean-up: deleted its npx cache folder and `~/.biome`.
+
+Rule from now on: never run `npx <name>` for a tool. Use `./node_modules/.bin/<tool>`, an npm script, or
+`npx --no-install`, so a missing local package fails instead of fetching one by name.

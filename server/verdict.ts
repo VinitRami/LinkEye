@@ -1,0 +1,108 @@
+// Turns a followed route into what the page shows: a verdict, reasons in plain words (biggest first) and
+// every stop. Rules are the table in docs/SPEC.md. "Looks safe" is worded as "No red flags found".
+import type { Flag, Hop, HopKind, Level, LinkResult } from '../src/model.js';
+import { brandCheck, isIpHost, isShortener, registrable, riskyTld, scriptWarning } from './domain.js';
+import type { FollowResult } from './follow.js';
+
+const NOTES: Record<HopKind, string> = {
+  start: 'Where the link starts.',
+  shortener: 'A link shortener. It hides where the link is really going.',
+  tracking: 'A tracking redirect. It records the click, then passes you on.',
+  redirect: 'Sent you on to another address.',
+  final: 'The page you would land on.',
+};
+
+const STOP_NOTES: Record<string, string> = {
+  timeout: 'Didn’t answer in time.',
+  blocked: 'Points into a private network. We didn’t follow it.',
+  port: 'Uses an unusual port. We didn’t follow it.',
+  unreachable: 'Couldn’t be reached.',
+  'too-many-hops': 'Still redirecting after 10 stops.',
+  tls: 'Its security certificate failed.',
+  scheme: 'Isn’t a web address. We didn’t follow it.',
+};
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+function host(url: URL): string {
+  return url.hostname.replace(/^\[|\]$/g, '');
+}
+
+export function buildResult(input: URL, route: FollowResult, ageDays: number | null): LinkResult {
+  const last = route.hops.at(-1)!;
+  const finalHost = host(last.url);
+  const reached = route.stopped === null;
+  const danger: string[] = [];
+  const warn: string[] = [];
+
+  const hops: Hop[] = route.hops.map((h, i) => {
+    const isLast = i === route.hops.length - 1;
+    const shortener = isShortener(host(h.url));
+    let kind: HopKind = isLast && reached ? 'final' : shortener ? 'shortener' : i === 0 ? 'start' : 'redirect';
+    if (i === 0 && !isLast && !shortener) kind = 'start';
+    const flags: Flag[] = [];
+    if (shortener) flags.push({ severity: 'warn', text: 'Hides the real address' });
+    if (isLast && route.stopped) flags.push({ severity: route.stopped === 'blocked' ? 'danger' : 'warn', text: STOP_NOTES[route.stopped]! });
+    return {
+      n: i + 1,
+      host: host(h.url),
+      domain: registrable(host(h.url)) ?? host(h.url),
+      kind,
+      status: h.status,
+      note: isLast && route.stopped ? STOP_NOTES[route.stopped]! : NOTES[kind],
+      flags,
+    };
+  });
+
+  const domain = registrable(finalHost);
+  const shown = domain ?? finalHost;
+  const brand = brandCheck(finalHost);
+
+  if (route.stopped === 'blocked') danger.push('This link points into a private network, which a real website never does.');
+  if (route.stopped === 'scheme') danger.push('The link tried to send you somewhere that isn’t a web page.');
+  if (input.username || input.password) {
+    danger.push(`Everything before the @ in this link is ignored. The real website is ${shown}.`);
+  }
+  if (isIpHost(finalHost)) danger.push('The link goes to a bare number, not a named website.');
+  if (brand?.kind === 'disguise') {
+    danger.push(`The address uses the name ${brand.brand}, but the website belongs to ${shown}. Scammers do this to fool a quick glance.`);
+  }
+  if (brand?.kind === 'lookalike') danger.push(`${shown} looks like ${brand.brand} but isn’t. Some letters are swapped.`);
+  if (ageDays !== null && ageDays < 30) danger.push(`The website was registered ${plural(ageDays, 'day')} ago. Real companies rarely use brand-new sites.`);
+
+  if (ageDays !== null && ageDays >= 30 && ageDays < 180) warn.push(`The website is only ${plural(Math.max(1, Math.round(ageDays / 30)), 'month')} old.`);
+  if (scriptWarning(finalHost)) warn.push('The address uses letters from another alphabet that can look like English ones.');
+  if (hops.some((h) => h.kind === 'shortener')) warn.push('A link shortener hid where the link was going.');
+  if (route.hops.length > 3) warn.push(`The link bounced through ${route.hops.length} addresses before landing.`);
+  if (reached && last.url.protocol === 'http:') warn.push('The last page isn’t encrypted.');
+  const tld = riskyTld(finalHost);
+  if (tld) warn.push(`The ending ${tld} is cheap and common in scam texts.`);
+  const incomplete = route.stopped !== null && route.stopped !== 'blocked' && route.stopped !== 'scheme';
+  if (incomplete) warn.push(`We couldn’t follow this link to the end: ${STOP_NOTES[route.stopped!]!.toLowerCase().replace(/\.$/, '')}.`);
+
+  const level: Level = danger.length ? 'scam' : warn.length ? 'careful' : 'safe';
+  const ends = `It ends up on ${shown}.`;
+  const summary =
+    level === 'safe'
+      ? `No red flags found. ${ends}`
+      : brand
+        ? `This link pretends to be ${brand.brand}. ${ends}`
+        : level === 'scam'
+          ? `This link has strong signs of a scam. ${ends}`
+          : incomplete
+            ? `We couldn’t finish checking this link. ${ends.replace('It ends up on', 'It got as far as')}`
+            : `Something about this link looks off. ${ends}`;
+
+  return {
+    level,
+    summary,
+    reasons: [...danger.map((text) => ({ severity: 'danger' as const, text })), ...warn.map((text) => ({ severity: 'warn' as const, text }))],
+    hops,
+    finalUrl: last.url.href,
+    partial: incomplete,
+    input: input.href,
+    domain,
+    ageDays,
+    stopped: route.stopped,
+  };
+}

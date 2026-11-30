@@ -1,0 +1,45 @@
+// Domain age from RDAP (RFC 9224 bootstrap). Only the registrable domain is sent, never the link
+// (THREAT-MODEL T4). Any failure means "unknown", never a guess.
+const BOOTSTRAP = 'https://data.iana.org/rdap/dns.json';
+const DAY = 86_400_000;
+const MAX_BYTES = 262_144;
+
+type Services = [string[], string[]][];
+
+async function readJson(res: Response): Promise<unknown> {
+  const text = await res.text();
+  if (text.length > MAX_BYTES) throw new Error('RDAP answer too large');
+  return JSON.parse(text);
+}
+
+export function makeAgeLookup(fetchImpl: typeof fetch = fetch, now: () => Date = () => new Date()) {
+  let services: { at: number; list: Services } | null = null;
+
+  async function bootstrap(signal: AbortSignal): Promise<Services> {
+    if (services && now().getTime() - services.at < DAY) return services.list;
+    const res = await fetchImpl(BOOTSTRAP, { signal, redirect: 'error' });
+    if (!res.ok) throw new Error(`bootstrap ${res.status}`);
+    const list = ((await readJson(res)) as { services?: Services }).services ?? [];
+    services = { at: now().getTime(), list };
+    return list;
+  }
+
+  return async function ageDays(domain: string, signal: AbortSignal): Promise<number | null> {
+    try {
+      const tld = domain.split('.').at(-1)?.toLowerCase() ?? '';
+      const list = await bootstrap(signal);
+      const base = list.find(([tlds]) => tlds.includes(tld))?.[1].find((u) => u.startsWith('https://'));
+      if (!base) return null;
+      const url = new URL(`domain/${encodeURIComponent(domain)}`, base.endsWith('/') ? base : `${base}/`);
+      const res = await fetchImpl(url.href, { signal, redirect: 'error', headers: { accept: 'application/rdap+json' } });
+      if (!res.ok) return null;
+      const events = ((await readJson(res)) as { events?: { eventAction?: string; eventDate?: string }[] }).events ?? [];
+      const registered = events.find((e) => e.eventAction === 'registration')?.eventDate;
+      const when = registered ? Date.parse(registered) : Number.NaN;
+      if (Number.isNaN(when)) return null;
+      return Math.max(0, Math.floor((now().getTime() - when) / DAY));
+    } catch {
+      return null;
+    }
+  };
+}

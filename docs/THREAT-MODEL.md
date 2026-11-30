@@ -36,9 +36,9 @@ Rules:
    - IPv4: `0.0.0.0/8`, `10.0.0.0/8`, `100.64.0.0/10`, `127.0.0.0/8`, `169.254.0.0/16` (includes cloud
      metadata `169.254.169.254`), `172.16.0.0/12`, `192.0.0.0/24`, `192.0.2.0/24`, `192.88.99.0/24`,
      `192.168.0.0/16`, `198.18.0.0/15`, `198.51.100.0/24`, `203.0.113.0/24`, `224.0.0.0/4`, `240.0.0.0/4`.
-   - IPv6: anything outside `2000::/3`, plus inside it `2001::/23`, `2001:db8::/32`, `2002::/16`,
-     `3fff::/20`; IPv4-mapped `::ffff:0:0/96` and NAT64 `64:ff9b::/96`, `64:ff9b:1::/48` are checked by
-     their embedded IPv4 address and refused if it is refused.
+   - IPv6: anything outside global unicast `2000::/3`, plus inside it `2001::/23`, `2001:db8::/32`,
+     `2002::/16`, `3fff::/20`. IPv4-mapped (`::ffff:0:0/96`), NAT64 (`64:ff9b::/96`, `64:ff9b:1::/48`),
+     link-local, unique-local and multicast all fall outside `2000::/3`, so they are always refused.
 7. The connection uses a custom `lookup` that repeats rule 5 at connect time and hands the socket only the
    checked addresses. There is no gap between checking and connecting, so DNS rebinding cannot swap in a
    private address.

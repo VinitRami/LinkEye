@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { makeAgeLookup } from '../../server/rdap.js';
+
+const bootstrap = { services: [[['com', 'net'], ['https://rdap.example-registry.test/v1/']], [['uk'], ['https://rdap.nominet.test/']]] };
+const now = () => new Date('2026-11-30T12:00:00Z');
+
+function fakeFetch(answers: Record<string, unknown>) {
+  const calls: string[] = [];
+  const fetchImpl = (async (input: string | URL | Request) => {
+    const url = String(input);
+    calls.push(url);
+    if (!(url in answers)) return new Response('not found', { status: 404 });
+    return new Response(JSON.stringify(answers[url]), { status: 200, headers: { 'content-type': 'application/rdap+json' } });
+  }) as typeof fetch;
+  return { calls, fetchImpl };
+}
+
+const signal = new AbortController().signal;
+
+describe('domain age from RDAP', () => {
+  it('counts days since the registration event', async () => {
+    const f = fakeFetch({
+      'https://data.iana.org/rdap/dns.json': bootstrap,
+      'https://rdap.example-registry.test/v1/domain/secure-login.com': {
+        events: [{ eventAction: 'last changed', eventDate: '2026-11-29T00:00:00Z' }, { eventAction: 'registration', eventDate: '2026-11-28T09:00:00Z' }],
+      },
+    });
+    expect(await makeAgeLookup(f.fetchImpl, now)('secure-login.com', signal)).toBe(2);
+  });
+
+  it('fetches the bootstrap file once and reuses it', async () => {
+    const f = fakeFetch({
+      'https://data.iana.org/rdap/dns.json': bootstrap,
+      'https://rdap.example-registry.test/v1/domain/a.com': { events: [{ eventAction: 'registration', eventDate: '2020-01-01T00:00:00Z' }] },
+      'https://rdap.example-registry.test/v1/domain/b.net': { events: [{ eventAction: 'registration', eventDate: '2026-11-01T00:00:00Z' }] },
+    });
+    const age = makeAgeLookup(f.fetchImpl, now);
+    expect(await age('a.com', signal)).toBeGreaterThan(2000);
+    expect(await age('b.net', signal)).toBe(29);
+    expect(f.calls.filter((c) => c.endsWith('dns.json'))).toHaveLength(1);
+  });
+
+  it('returns null when the ending has no RDAP server, the server fails, or there is no registration date', async () => {
+    const f = fakeFetch({
+      'https://data.iana.org/rdap/dns.json': bootstrap,
+      'https://rdap.example-registry.test/v1/domain/nodate.com': { events: [] },
+    });
+    const age = makeAgeLookup(f.fetchImpl, now);
+    expect(await age('site.example', signal)).toBeNull();
+    expect(await age('missing.com', signal)).toBeNull();
+    expect(await age('nodate.com', signal)).toBeNull();
+  });
+
+  it('never throws, even when the network does', async () => {
+    const broken = (async () => {
+      throw new Error('network down');
+    }) as typeof fetch;
+    expect(await makeAgeLookup(broken, now)('a.com', signal)).toBeNull();
+  });
+});

@@ -1,0 +1,25 @@
+// The one Vercel Function: POST /api/inspect on the Node.js runtime. Wiring only; the logic is in server/.
+import { guardedLookup } from '../server/guard.js';
+import { handleInspect } from '../server/handler.js';
+import type { Deps } from '../server/inspect.js';
+import { makeLimiter } from '../server/ratelimit.js';
+import { makeAgeLookup } from '../server/rdap.js';
+import { makeRequest } from '../server/request.js';
+
+const deps: Deps = {
+  fetcher: makeRequest(guardedLookup()),
+  age: makeAgeLookup(),
+  maxHops: 10,
+  hopMs: 4000,
+  totalMs: 8000,
+};
+
+const limiter = makeLimiter();
+
+export function POST(request: Request): Promise<Response> {
+  return handleInspect(request, deps, limiter);
+}
+
+export function GET(request: Request): Promise<Response> {
+  return handleInspect(request, deps, limiter);
+}

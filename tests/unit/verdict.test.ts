@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest';
+import type { FollowResult } from '../../server/follow.js';
+import { buildResult } from '../../server/verdict.js';
+
+const hop = (href: string, status: number | null) => ({ url: new URL(href), status });
+const route = (hops: { url: URL; status: number | null }[], stopped: FollowResult['stopped'] = null): FollowResult => ({ hops, stopped });
+
+describe('verdict', () => {
+  it('the Royal Mail sample is a likely scam, biggest reason first', () => {
+    const r = buildResult(
+      new URL('https://bit.ly/rm48213'),
+      route([
+        hop('https://bit.ly/rm48213', 301),
+        hop('https://go.parcel-track.example/x', 302),
+        hop('https://royalmail.com.secure-login.example/pay', 200),
+      ]),
+      2,
+    );
+    expect(r.level).toBe('scam');
+    expect(r.summary).toBe('This link pretends to be Royal Mail. It ends up on secure-login.example.');
+    expect(r.reasons[0]?.severity).toBe('danger');
+    expect(r.reasons.map((x) => x.text).join(' ')).toContain('registered 2 days ago');
+    expect(r.reasons.some((x) => x.text.includes('shortener'))).toBe(true);
+    expect(r.hops.map((h) => h.kind)).toEqual(['shortener', 'redirect', 'final']);
+    expect(r.hops[2]?.domain).toBe('secure-login.example');
+    expect(r.domain).toBe('secure-login.example');
+    expect(r.ageDays).toBe(2);
+    expect(r.finalUrl).toBe('https://royalmail.com.secure-login.example/pay');
+  });
+
+  it('a plain old website with no red flags looks safe, worded without a promise', () => {
+    const r = buildResult(new URL('https://www.gov.uk/'), route([hop('https://www.gov.uk/', 200)]), 9000);
+    expect(r.level).toBe('safe');
+    expect(r.reasons).toEqual([]);
+    expect(r.summary).toBe('No red flags found. It ends up on www.gov.uk.');
+  });
+
+  it('a shortener on its own is a reason to be careful', () => {
+    const r = buildResult(
+      new URL('https://bit.ly/x'),
+      route([hop('https://bit.ly/x', 301), hop('https://www.wikipedia.org/', 200)]),
+      9000,
+    );
+    expect(r.level).toBe('careful');
+    expect(r.reasons).toHaveLength(1);
+  });
+
+  it('a link into a private network is a likely scam', () => {
+    const r = buildResult(new URL('http://10.0.0.1/'), route([hop('http://10.0.0.1/', null)], 'blocked'), null);
+    expect(r.level).toBe('scam');
+    expect(r.stopped).toBe('blocked');
+  });
+
+  it('a site that never answers is careful and partial', () => {
+    const r = buildResult(new URL('https://slow.example/'), route([hop('https://slow.example/', null)], 'timeout'), null);
+    expect(r.level).toBe('careful');
+    expect(r.partial).toBe(true);
+  });
+
+  it('a user@host trick is a likely scam', () => {
+    const r = buildResult(new URL('https://royalmail.com@evil.example/'), route([hop('https://evil.example/', 200)]), 9000);
+    expect(r.level).toBe('scam');
+  });
+
+  it('a brand-new domain is dangerous, a few months old is a warning', () => {
+    expect(buildResult(new URL('https://a.example/'), route([hop('https://a.example/', 200)]), 10).level).toBe('scam');
+    expect(buildResult(new URL('https://a.example/'), route([hop('https://a.example/', 200)]), 90).level).toBe('careful');
+  });
+});
