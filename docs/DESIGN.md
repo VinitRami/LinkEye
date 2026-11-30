@@ -233,6 +233,44 @@ Production notes, whichever is picked:
 - P2, P3 and P4 are CSS and a little JS; no library.
 - Fonts come from Google Fonts in the prototypes; production self-hosts from Fontsource as now.
 
+### Owner's pick: Kinetic Type, version 2 (2026-11-30)
+
+The owner chose Kinetic Type and asked to take it further. Version 2 replaced version 1 at the same link
+([open](https://claude.ai/artifact/8xk7dNUJDSXiydEn7EQDTi); version 1 stays in the artifact's history).
+
+What version 2 adds:
+
+- **Headline that reacts:** letters rise and widen one by one on load (UI UX Pro Max "char stagger"
+  preset, 18 ms apart), then lift, tilt and turn yellow as the cursor passes. The 3D extrusion swings
+  away from the cursor like a moving light. On touch, a tap sends a wave through the letters.
+- **Route tunnel:** a 3D stage where each stop flies at you from the distance over a moving floor grid.
+  At the last stop the fake brand part ("royalmail.com.") tips over and turns to an outline, the real
+  website gets the yellow highlighter, and a "Likely scam" stamp lands. It plays when first scrolled to,
+  on every check, and from a Replay button. This is the address under the lens told as motion.
+- **Magnifier:** the ring turns yellow and a "Real website in view" tag appears when the lens sits over
+  the real domain; a faint colour fringe at the glass edge.
+- **Buttons:** the Check button leans toward the pointer (magnetic, limited to this one focal button as
+  UI UX Pro Max advises). Labels roll letter by letter on hover. The readable label stays one text node
+  and the rolling letters are a hidden copy, so the accessible name matches what is shown.
+- **Counters:** "3 stops", "2 days", "1 brand name" spin one full turn and land (transitions.dev 26,
+  simplified).
+- **Marquee:** two rows in opposite directions; scrolling faster makes them lean and speed up, then
+  settle.
+- **How it works:** the three words stretch from condensed to expanded as they scroll into view (CSS
+  scroll-driven animation where supported, static elsewhere).
+- **Printer's proof details:** registration marks and a colour bar on the hero at laptop width; a giant
+  outlined "LinkEye" in the footer whose letters fill yellow under the cursor.
+- **Checker:** the help line counts the links in pasted text ("Found 1 link in your text.").
+
+Evidence: the local check passes at 1440 px, 390 px and 390 px with reduced motion (no sideways scroll,
+no target under 44 px, no wrapped buttons, no console errors, check flow completes). Screenshots taken
+mid-flight confirm the tunnel, the peel and the pointer reaction. AccessLint first found 3 serious
+"label does not match visible text" errors on the letter-split buttons; after the fix above, 0 violations
+on a fresh tab.
+
+Open items for the real build: scroll-driven stretch needs a check in Safari and Firefox; the pointer
+reaction and tunnel need a performance check on a low-end Android phone; everything moves to tokens.
+
 ## Looking different from the owner's other sites
 
 Aperture is dark, built around a camera, with red and blue accents. LinkEye is light, built around an

@@ -66,8 +66,14 @@ Evidence: all four pass the local check at 1440 px, 390 px and 390 px with reduc
 scroll, targets of 44 px or more, no console errors, check flow works); AccessLint 0 violations on all
 four. Not tested on real phones or in Safari and Firefox.
 
+Owner picked Kinetic Type and asked for more. Version 2 is live at the same link: reacting headline,
+3D route tunnel where the fake brand name falls away, magnetic and rolling buttons, spinning counters,
+scroll-reactive marquee. Local check passes at all three sizes; AccessLint 0 after fixing 3 serious
+label errors it found. Details in `docs/DESIGN.md`.
+
 Next:
-- Owner: pick a prototype (or a mix), then it gets rebuilt on the tokens in `src/`.
+- Owner: say if version 2 is the direction, or what to change. Then it gets rebuilt on the tokens in
+  `src/`.
 - Owner: look at the screenshots and the PR. Compare with the portfolio and PhishHawk, which the build
   container could not load.
 - Phase 0 step 2: research current state (Vercel Hobby limits, Node LTS, OWASP SSRF, UTS #39, RDAP,
