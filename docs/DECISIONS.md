@@ -274,3 +274,15 @@ Decided 2026-11-30.
 - The history was copied unchanged: `main` in the new repository starts at the same commit
   (`d658dc6`) as the old one. No force-push, no rewrite.
 - The old repository is read-only from now on. The owner can archive it.
+
+## D-009: Function region London (`lhr1`)
+
+Decided 2026-11-30, at the owner's request.
+
+- `vercel.json` sets `"regions": ["lhr1"]`. LinkEye is for people in the UK and mostly checks UK websites,
+  some of which redirect by country (for example Amazon). Running in London makes the route LinkEye
+  follows the one a UK visitor would get, and the check a little faster.
+- Hobby allows one region ([Vercel docs](https://vercel.com/docs/functions/configuring-functions/region),
+  checked 2026-11-30). The owner set London in the dashboard and redeployed, but the live API still ran in
+  `iad1` (Washington), seen in the `x-vercel-id` header. Writing it in `vercel.json` makes it part of
+  every deployment and keeps it in version control. A unit test keeps it.
