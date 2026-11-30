@@ -22,6 +22,15 @@ const STOP_NOTES: Record<string, string> = {
   scheme: 'Isn’t a web address. We didn’t follow it.',
 };
 
+// How a stop reason reads inside a sentence ("We couldn’t follow this link to the end: …").
+const STOP_REASONS: Record<string, string> = {
+  timeout: 'the website didn’t answer in time',
+  port: 'it uses an unusual port, so we didn’t follow it',
+  unreachable: 'the website couldn’t be reached',
+  'too-many-hops': 'it was still redirecting after 10 stops',
+  tls: 'the website’s security certificate failed',
+};
+
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function host(url: URL): string {
@@ -77,10 +86,10 @@ export function buildResult(input: URL, route: FollowResult, ageDays: number | n
   const tld = riskyTld(finalHost);
   if (tld) warn.push(`The ending ${tld} is cheap and common in scam texts.`);
   const incomplete = route.stopped !== null && route.stopped !== 'blocked' && route.stopped !== 'scheme';
-  if (incomplete) warn.push(`We couldn’t follow this link to the end: ${STOP_NOTES[route.stopped!]!.toLowerCase().replace(/\.$/, '')}.`);
+  if (incomplete) warn.push(`We couldn’t follow this link to the end: ${STOP_REASONS[route.stopped!]}.`);
 
   const level: Level = danger.length ? 'scam' : warn.length ? 'careful' : 'safe';
-  const ends = `It ends up on ${shown}.`;
+  const ends = route.stopped ? `It got as far as ${shown}.` : `It ends up on ${shown}.`;
   const summary =
     level === 'safe'
       ? `No red flags found. ${ends}`
@@ -89,7 +98,7 @@ export function buildResult(input: URL, route: FollowResult, ageDays: number | n
         : level === 'scam'
           ? `This link has strong signs of a scam. ${ends}`
           : incomplete
-            ? `We couldn’t finish checking this link. ${ends.replace('It ends up on', 'It got as far as')}`
+            ? `We couldn’t finish checking this link. ${ends}`
             : `Something about this link looks off. ${ends}`;
 
   return {

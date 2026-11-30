@@ -345,6 +345,8 @@ test.describe('review fixes', () => {
     await page.goto('/');
     await page.locator('#input').fill('http://[2606:4700::1111]/');
     await page.locator('#go').click();
+    await expect(page.locator('#result-label')).toHaveText('Your result');
+    await expect(page.locator('#tunnel .frame')).toHaveCount(1);
     await expect(page.locator('#tunnel .frame .th')).toHaveText('2606:4700::1111');
   });
 });

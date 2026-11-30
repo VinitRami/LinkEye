@@ -49,12 +49,19 @@ describe('verdict', () => {
     const r = buildResult(new URL('http://10.0.0.1/'), route([hop('http://10.0.0.1/', null)], 'blocked'), null);
     expect(r.level).toBe('scam');
     expect(r.stopped).toBe('blocked');
+    expect(r.summary).toBe('This link has strong signs of a scam. It got as far as 10.0.0.1.');
   });
 
   it('a site that never answers is careful and partial', () => {
     const r = buildResult(new URL('https://slow.example/'), route([hop('https://slow.example/', null)], 'timeout'), null);
     expect(r.level).toBe('careful');
     expect(r.partial).toBe(true);
+    expect(r.reasons[0]?.text).toBe('We couldn’t follow this link to the end: the website didn’t answer in time.');
+  });
+
+  it('an unusual port reads as one plain sentence', () => {
+    const r = buildResult(new URL('https://example.com:8080/'), route([hop('https://example.com:8080/', null)], 'port'), null);
+    expect(r.reasons[0]?.text).toBe('We couldn’t follow this link to the end: it uses an unusual port, so we didn’t follow it.');
   });
 
   it('a user@host trick is a likely scam', () => {

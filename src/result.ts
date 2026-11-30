@@ -58,7 +58,7 @@ export function render(result: LinkResult): void {
   $('#final-tag').textContent = last ? `Stop ${last.n}, ${stopped ? 'where we stopped' : 'the end'}` : '';
   $('#decoy').textContent = parts.sub;
   $('#real').textContent = parts.reg;
-  $('#final-code').textContent = last ? `${last.status ?? 'No answer'} ${stopped ? last.note : KIND[last.kind]}` : '';
+  $('#final-code').textContent = !last ? '' : stopped ? last.note : `${last.status ?? 'No answer'} ${KIND[last.kind]}`;
   const stamp = $<HTMLElement>('#stamp');
   stamp.textContent = LABEL[level];
   stamp.className = `stamp${level === 'scam' ? '' : ` stamp--${level}`}`;
