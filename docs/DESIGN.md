@@ -271,6 +271,34 @@ on a fresh tab.
 Open items for the real build: scroll-driven stretch needs a check in Safari and Firefox; the pointer
 reaction and tunnel need a performance check on a low-end Android phone; everything moves to tokens.
 
+### Final prototype, version 3 (2026-11-30)
+
+The owner asked to remove the tunnel's floor grid, add a real header and footer and a scroll-to-top
+button, and fill in How it works and the other sections a real site needs. Version 3 is at the same link
+and is the candidate for sign-off before the backend.
+
+- Tunnel: floor grid removed; the stops still fly in from the distance.
+- Header: sticky, blue over the hero, then black with a yellow rule once you scroll. Laptop: How it
+  works, Verdicts, Privacy, FAQ and a "Check a link" button. Phone: a Menu button (`aria-expanded`,
+  Escape closes it and returns focus, picking a link closes it).
+- Back to top: appears after one screen, its ring fills with scroll progress, and it moves focus to the
+  headline.
+- New sections: How it works with what each step checks; What the verdicts mean (circle, triangle,
+  octagon, each with what to do); Privacy in four lines plus the GitHub link; Already tapped a scam
+  link? (bank, password, 7726); Questions (five native `<details>`, animated where the browser supports
+  it).
+- Footer: tagline, Site, Trust and Contact columns (only `ramivinit@gmail.com`), the giant wordmark and
+  the "second opinion, not a guarantee" line.
+- The whole page now sits in one `main` landmark.
+
+Evidence: local check passes at 1440 px, 390 px and 390 px with reduced motion; a click-through test
+confirmed the menu, Escape, the FAQ link, the sticky header, the FAQ accordion and back to top; AccessLint
+0 violations on a fresh tab. Bugs fixed on the way: the header button showed on phones and was too tall
+on laptops (CSS order); the back-to-top button covered the last footer line.
+
+Privacy and FAQ copy states the product rules from CLAUDE.md as promises. Each line must be checked
+against the real backend before launch.
+
 ## Looking different from the owner's other sites
 
 Aperture is dark, built around a camera, with red and blue accents. LinkEye is light, built around an

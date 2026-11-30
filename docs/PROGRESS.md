@@ -71,9 +71,14 @@ Owner picked Kinetic Type and asked for more. Version 2 is live at the same link
 scroll-reactive marquee. Local check passes at all three sizes; AccessLint 0 after fixing 3 serious
 label errors it found. Details in `docs/DESIGN.md`.
 
+Version 3, the final prototype, at the same link: tunnel grid removed, sticky header with a phone menu,
+back-to-top button, How it works filled in, plus Verdicts, Privacy, Already tapped, Questions and a full
+footer. Local check, click-through test and AccessLint (0) all pass.
+
 Next:
-- Owner: say if version 2 is the direction, or what to change. Then it gets rebuilt on the tokens in
-  `src/`.
+- Owner: sign off the final prototype.
+- Then the real backend (Phase 0 research, Phase 1 spec and threat model, Phase 2 engine with TDD), and
+  the chosen design rebuilt on the tokens in `src/`.
 - Owner: look at the screenshots and the PR. Compare with the portfolio and PhishHawk, which the build
   container could not load.
 - Phase 0 step 2: research current state (Vercel Hobby limits, Node LTS, OWASP SSRF, UTS #39, RDAP,
