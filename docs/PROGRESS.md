@@ -24,7 +24,119 @@ Blocked:
 - `GH_TOKEN` in this container is invalid and the GitHub API is blocked, so the GitHub repo
   `vinitrami-Soc/linkeye` cannot be created or pushed to from here yet. Needs the owner (see D-002).
 
+## 2026-11-29: GitHub, then Phase 3 design (first pass)
+
+The owner said: push to GitHub if possible, otherwise start the front-end design. Both are done.
+
+- `main` is on GitHub (`vinitrami-Soc/LinkEye`), 3 commits, pushed with no force.
+- Branch `design/frontend-foundation`: Vite + TypeScript scaffold, the full design system and every UI
+  state from the brief, built from sample data. See `docs/DESIGN.md`.
+- Evidence: 22 contrast pairs pass in light and dark; 147 Playwright tests pass (14 states x 5 widths x
+  2 colour schemes, plus 7 behaviour tests); AccessLint finds 0 WCAG 2.2 violations on 7 pages; Hallmark
+  slop test passes after fixes; `npm audit` finds 0 vulnerabilities.
+- Order changed on the owner's word: design ran before Phase 0 research and Phases 1 and 2. A real
+  submit says checking isn't switched on yet, instead of faking a verdict.
+
+## 2026-11-29: Design pass two, with the owner's nine design skills
+
+The owner asked for nine named skills to be used properly. Four were missing; all four were found, vetted
+and pinned (D-004). Every skill was then used for its own job (table in `docs/DESIGN.md`).
+
+What changed in the UI:
+- Display font: Fraunces out, Atkinson Hyperlegible Next 800 in (one family plus mono). About 146 KB less.
+- New signature: the address under the lens. Registrable domain bold and highlighted, decoy part muted,
+  with a plain sentence naming the real website. Runs through every stop in the trace too.
+- First visit shows a real example result with tabs (Likely scam / Be careful / Looks safe) instead of an
+  empty box. The tagline under the buttons is gone.
+- New "How LinkEye checks a link" route section.
+- Four transitions.dev motions: tabs slide, Copy label swap, panel reveal, error shake.
+- New assets: theme `design/theme-opticians-lens.md`, share image `public/og.png`, install-screenshot copy
+  deck, private preview artifact for the owner.
+
+Evidence: contrast 24 pairs pass in both schemes; 149 Playwright tests pass; AccessLint 0 violations on 5
+pages; `npm audit` 0 vulnerabilities.
+
+## 2026-11-30: Round three, four animated prototypes
+
+The owner did not like pass two and asked for 3 or 4 prototypes with animation, effects and 3D. Built
+four as private artifacts (Glass Lens with WebGL, Clay, X-ray, Kinetic Type) plus a comparison board.
+Details, links, skills used and evidence are in `docs/DESIGN.md` under "Round three".
+
+Evidence: all four pass the local check at 1440 px, 390 px and 390 px with reduced motion (no sideways
+scroll, targets of 44 px or more, no console errors, check flow works); AccessLint 0 violations on all
+four. Not tested on real phones or in Safari and Firefox.
+
+Owner picked Kinetic Type and asked for more. Version 2 is live at the same link: reacting headline,
+3D route tunnel where the fake brand name falls away, magnetic and rolling buttons, spinning counters,
+scroll-reactive marquee. Local check passes at all three sizes; AccessLint 0 after fixing 3 serious
+label errors it found. Details in `docs/DESIGN.md`.
+
+Version 3, the final prototype, at the same link: tunnel grid removed, sticky header with a phone menu,
+back-to-top button, How it works filled in, plus Verdicts, Privacy, Already tapped, Questions and a full
+footer. Local check, click-through test and AccessLint (0) all pass.
+
+Owner signed off version 3 and asked for the backend, with exactly this front end.
+
+## 2026-11-30: Phases 0 to 2, and the final design built in
+
+Branch `feat/engine`.
+
+- Phase 0: `docs/RESEARCH.md` (Vercel Hobby limits, Node 26 default with 24 pinned, OWASP SSRF, PSL,
+  RDAP, threat-feed terms, QR and share-target support, competitor scan).
+- Phase 1: `docs/SPEC.md` (API contract, limits, verdict rules) and `docs/THREAT-MODEL.md` (every rule
+  with its test).
+- Phase 2: the engine in `server/` and `api/inspect.ts`, written test-first: SSRF guard with a
+  connect-time DNS check, headers-only requests, manual redirects, registrable domain, brand and
+  look-alike checks, domain age over RDAP, verdict, rate limit. CI workflow with actions pinned by commit.
+- The final Kinetic Type design rebuilt in `index.html` and `src/` on tokens, wired to the API, with the
+  QR decoder self-hosted; About and Privacy rewritten in the same design and checked against the code.
+
+Evidence: 139 unit tests pass (17-case SSRF suite, four guard mutants all caught); 48 Playwright tests
+pass under the production CSP, including a real QR picture decoded in the browser with no request leaving
+the site; AccessLint 0 violations on three pages; 22 contrast pairs pass; typecheck and lint clean;
+`npm audit` 0 vulnerabilities.
+
+Incident: an unrelated package named `biome` ran once through a bare `npx` call. Read, cleaned up, and
+recorded in `docs/DECISIONS.md` (D-006) with a rule to stop it happening again.
+
+Not done yet:
+- No deploy: needs the owner's yes and Vercel set-up (CLAUDE.md: ask once before the first production
+  deploy). The engine has not yet run against the real internet: this container cannot reach outside
+  hosts, so every network answer in the tests is faked.
+- Owner decisions: URLhaus key, Google Web Risk billing (`docs/RESEARCH.md`).
+- PWA and share target, Lighthouse, a real-phone check, `ponytail-review` on the PR.
+
+Review fixes (ponytail-review findings 1 to 3) are in, each bug with a regression test that failed first.
+Running the dev server against the real engine found three wording slips for stopped links; fixed and
+tested. Real-engine run here: a metadata address is blocked as Likely scam, an unusual port and an
+unreachable site come back as Be careful, text without a link gets the field error. A clickable test
+preview (sample answers made by the real verdict code, no server) was published for the owner.
+
+## 2026-11-30: No samples, and checking the verdicts against real websites
+
+The owner asked to remove the sample and to make sure every link gets correct, fact-checked details.
+
+- Sample result and sample button removed; the result appears only after a real check.
+- A probe of the engine on real hosts found wrong verdicts: Microsoft's real sign-in
+  (`login.microsoftonline.com`), `royalmailgroup.com`, `amazon-adsystem.com` and `apple-cloudkit.com`
+  came out as Likely scam; `revolt.tv`, `cloud.com` and `floyds.com` as look-alikes; and a site on
+  `pages.dev` showed the platform's age as its own.
+- Fixed: brands now list their real domains; Likely scam needs proof of a trick or two strong signs
+  together; the one-letter rule only covers brand names of 7 letters or more; sites on hosting platforms
+  get "age can't be checked" instead of a wrong age; a HEAD answered with an error is asked again with GET.
+- New `tests/unit/corpus.test.ts`: 32 real UK websites that must look safe, 11 scam patterns that must be
+  likely scams, 4 in-between cases.
+
+Evidence: 196 unit tests pass (SSRF suite included); 50 Playwright tests pass; the race test was
+re-checked by removing its fix (fails) and restoring it (passes).
+
+Still not verified: real links on the live internet (this container has no DNS). That is the first thing
+to run on the preview deploy.
+
 Next:
+- Owner: say yes to the first preview deploy and do the Vercel and DNS steps; then run the real-link check.
+- Owner: look at the screenshots and the PR. Compare with the portfolio and PhishHawk, which the build
+  container could not load.
 - Phase 0 step 2: research current state (Vercel Hobby limits, Node LTS, OWASP SSRF, UTS #39, RDAP,
   URLhaus and Web Risk terms, Web Share Target).
 - Phase 0 step 3: competitor scan into `docs/RESEARCH.md`.

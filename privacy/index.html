@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Privacy at LinkEye</title>
+    <meta name="description" content="Exactly what LinkEye sends, and where it goes, when you check a link." />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#2433ff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the page</a>
+    <header class="site-head site-head--simple band"><div class="wrap head-bar">
+      <a class="brand" href="/"><i aria-hidden="true"></i>LinkEye</a>
+      <nav class="nav__links" aria-label="Main"><a href="/about/">About</a><a href="/privacy/" aria-current="page">Privacy</a></nav>
+    </div></header>
+    <main id="main" class="band page"><div class="wrap prose">
+      <h1>Privacy at LinkEye</h1>
+      <p>What you check is not stored and not logged. Here is exactly what is sent, and where it goes.</p>
+      <h2>The text you paste</h2>
+      <p>Your browser sends it to LinkEye’s server, which runs on Vercel. The server picks out up to three links, follows them, sends back the result and forgets the text. Nothing you paste is stored or written to a log. It travels in the body of the request, not in the web address, so it does not show up in ordinary request logs.</p>
+      <h2>The websites on the route</h2>
+      <p>To follow a link, the server asks each stop where it leads. Those websites see a request from LinkEye’s server, never from your phone, and never with your cookies.</p>
+      <h2>The website name</h2>
+      <p>To find out how old a website is, the server asks the registry for that ending (a public service called RDAP) about the domain name only, never the whole link.</p>
+      <h2>A QR code picture</h2>
+      <p>Your phone reads the code. The picture never leaves it. Only the link inside is checked, the same way as a pasted link.</p>
+      <h2>Cookies, analytics and limits</h2>
+      <p>LinkEye sets no cookies and has no analytics or tracking. To stop abuse, the server counts checks per internet address for ten minutes, in memory only; the address is never logged.</p>
+      <h2>Questions</h2>
+      <p>Email <a href="mailto:ramivinit@gmail.com">ramivinit@gmail.com</a>.</p>
+    </div></main>
+    <footer class="band site-foot"><div class="wrap">
+      <p class="giant" aria-hidden="true">LinkEye</p>
+      <div class="foot-grid">
+        <p class="foot-lead">See where a link goes before you tap it. A free second opinion on links, scam texts and QR codes.</p>
+        <nav aria-label="Footer"><h2 class="foot-h">Site</h2><ul><li><a href="/#check">Check a link</a></li><li><a href="/#how">How it works</a></li><li><a href="/#verdicts">What the verdicts mean</a></li><li><a href="/about/">About LinkEye</a></li></ul></nav>
+        <div><h2 class="foot-h">Trust</h2><ul><li><a href="/privacy/">Privacy notice</a></li><li><a href="https://github.com/vinitrami-Soc/LinkEye">Source code on GitHub</a></li><li>Open source, MIT licence</li></ul></div>
+        <div><h2 class="foot-h">Contact</h2><ul><li><a href="mailto:ramivinit@gmail.com">ramivinit@gmail.com</a></li><li>Made by Vinit Rami</li></ul></div>
+      </div>
+      <p class="foot-small">LinkEye gives a second opinion, not a guarantee.</p>
+    </div></footer>
+  </body>
+</html>

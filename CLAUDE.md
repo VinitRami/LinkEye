@@ -70,11 +70,32 @@ dropped.
 
 ## Commands
 
-Not set up yet. Phase 2 adds the scaffold, and this section then lists the exact commands for
-lint, typecheck, unit tests, SSRF tests, build and Playwright end-to-end tests.
+```
+npm ci                # install exactly what the lockfile says
+npm run dev           # local dev server; also serves POST /api/inspect from api/inspect.ts
+npm run typecheck     # TypeScript, no emit
+npm run lint          # Biome
+npm test              # unit tests and the SSRF suite (Vitest, no network)
+npm run test:ssrf     # the SSRF suite alone; must pass before any deploy
+npm run contrast      # WCAG contrast and sRGB gamut for every colour token
+npm run build         # production build to dist/
+npm run preview       # serves dist/ with the production CSP on port 4173
+npm run test:e2e      # builds, serves with the real CSP, runs Playwright with the API mocked
+npm run og            # renders design/og-source.html to public/og.png (1200 x 630)
+```
+
+Screenshots land in `design/screenshots/` (git-ignored). The final design (Kinetic Type) is recorded in
+`docs/DESIGN.md`. Every colour and font comes from `src/styles/tokens.css`; never write a raw colour or font
+name anywhere else (the only exception is the `theme-color` meta tag, which cannot read CSS). The API
+contract is `docs/SPEC.md`; the safety rules are `docs/THREAT-MODEL.md`.
+
+Design skills: the owner wants Hallmark, Taste, Frontend Design, UX Designer, UI UX Pro Max, Theme
+Factory, Transitions.dev, Canvas Design, App Store Screenshots and Web Artifacts used on UI work, each for
+its own job. Hallmark wins on conflicts. `docs/DESIGN.md` records what each one decided.
 
 ## Where things are
 
 - `docs/DECISIONS.md`: every plugin, library and architecture decision, with versions and dates checked
-- `docs/RESEARCH.md`: current-state research and the competitor scan (Phase 0, still to write)
+- `docs/RESEARCH.md`: current-state research and the competitor scan
+- `docs/SPEC.md`, `docs/THREAT-MODEL.md`: what v1 does, and the safety rules with their tests
 - `docs/PROGRESS.md`: running log

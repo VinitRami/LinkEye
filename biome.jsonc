@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "linter": {
+    "rules": {
+      // `!important` is used on purpose in two places: [hidden] must win over component display rules,
+      // and the reduced-motion block must switch off every animation and transition.
+      "complexity": { "noImportantStyles": "off" }
+    }
+  }
+}

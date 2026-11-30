@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>LinkEye: see where a link goes before you tap it</title>
+    <meta name="description" content="Paste a link, a scam text or a QR code. LinkEye follows every hop without opening the page and tells you in plain words if it looks like a scam." />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#2433ff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content="LinkEye: see where a link goes before you tap it" />
+    <meta property="og:description" content="Paste a link, a scam text or a QR code. LinkEye shows every hop, the real website and a plain-English verdict." />
+    <meta property="og:image" content="https://linkeye.vinitrami.co.in/og.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#check">Skip to the checker</a>
+    <header class="site-head band" id="site-head"><div class="wrap head-bar">
+      <a class="brand" href="#top"><i aria-hidden="true"></i>LinkEye</a>
+      <nav class="nav__links" id="nav-links" aria-label="Main"><a href="#how">How it works</a><a href="#verdicts">Verdicts</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a></nav>
+      <a class="btn btn--yellow head-cta" href="#check">Check a link</a>
+      <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span id="menu-label">Menu</span></button>
+    </div></header>
+    <section class="banner band" id="banner" aria-label="Connection" hidden><div class="wrap"><p role="status">You’re offline. Connect to the internet to check a link.</p></div></section>
+
+    <main id="main">
+      <div class="hero band" id="top">
+        <svg class="mark mark--l" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 0v22M0 11h22" stroke="currentColor" stroke-width="1.5"/></svg>
+        <svg class="mark mark--r" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 0v22M0 11h22" stroke="currentColor" stroke-width="1.5"/></svg>
+        <div class="proof" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="wrap">
+          <div class="headline-zone" id="hz"><h1 id="hero-title" tabindex="-1" aria-label="See where a link goes before you tap it."><span aria-hidden="true" id="h1-text">See where a link goes before you tap it.</span></h1></div>
+          <div class="stagegrid">
+            <div class="loupe-zone">
+              <div class="strip" id="strip" aria-hidden="true">
+                <p class="line line--base" id="base"><span class="sub">https://royalmail.com.</span><span class="reg">secure-login.example</span><span class="sub">/pay/redelivery?ref=RM48213</span></p>
+                <div class="zoom"><p class="line line--zoom" id="zoom-line"><span class="sub">https://royalmail.com.</span><span class="reg">secure-login.example</span><span class="sub">/pay/redelivery?ref=RM48213</span></p></div>
+                <div class="lens" id="lens"></div>
+                <span class="lock">Real website in view</span>
+              </div>
+              <div class="range-row"><label for="lens-pos">Move the magnifier</label><input id="lens-pos" type="range" min="0" max="1000" value="120" /></div>
+              <p class="cap" id="cap">A typical scam address, too small to read. Under the magnifier the real website shows up: <b id="cap-domain">secure-login.example</b>.</p>
+            </div>
+            <form class="form" id="check" novalidate>
+              <label class="field" for="input">Paste a link or the whole message</label>
+              <textarea id="input" name="input" rows="3" maxlength="2000" placeholder="Your parcel is waiting. Pay the redelivery fee at…" aria-describedby="help"></textarea>
+              <p class="help" id="help">Nothing you paste is stored.</p>
+              <div class="row" id="go-row">
+                <button class="btn btn--black" id="go" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="roll" id="go-label">Check link</span></button>
+                <input class="qr-input" id="qr" type="file" accept="image/*" /><label class="btn btn--line" for="qr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path d="M9 9h2v2H9zM13 13h2v2h-2z"/></svg>Scan QR code</label>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="marquee" aria-hidden="true">
+        <div class="mrow"><div class="track"><span>Your parcel is waiting</span><span>Pay £1.45 now</span><span>Your account is locked</span><span>Tax refund ready</span><span>Final reminder</span><span>Your parcel is waiting</span><span>Pay £1.45 now</span><span>Your account is locked</span><span>Tax refund ready</span><span>Final reminder</span></div></div>
+        <div class="mrow"><div class="track track--rev"><span>Verify your details</span><span>Missed delivery</span><span>Unusual sign-in</span><span>Your bill failed</span><span>Claim it today</span><span>Verify your details</span><span>Missed delivery</span><span>Unusual sign-in</span><span>Your bill failed</span><span>Claim it today</span></div></div>
+      </div>
+
+      <section class="band result" id="result" aria-labelledby="result-label" hidden><div class="wrap">
+        <div class="head"><h2 id="result-label">Your result</h2><p id="result-note"></p></div>
+        <p class="progress" id="progress" role="status" aria-live="polite"></p>
+        <div id="result-body">
+          <div class="tunnel-wrap">
+            <div class="tunnel" id="tunnel" aria-hidden="true">
+              <div class="final settled" id="final"><span class="tag" id="final-tag"></span><p class="th"><span class="decoy" id="decoy"></span><span class="real" id="real"></span></p><span class="code" id="final-code"></span><span class="stamp" id="stamp"></span></div>
+            </div>
+            <button class="btn btn--yellow replay" type="button" id="replay"><span class="roll">Replay the route</span></button>
+          </div>
+          <h3 class="big" id="verdict"><span aria-hidden="true" id="big-letters"></span></h3>
+          <p class="lead" id="lead"></p>
+          <div class="stats" id="stats"></div>
+          <div class="ends"><p class="k">It ends up at</p><p class="addr" id="addr"></p>
+            <p class="note" id="ends-note"></p>
+            <div class="actions"><button class="btn btn--black" type="button" id="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span class="roll" id="copy-label">Copy link</span></button><a class="btn btn--line" id="open" href="#" target="_blank" rel="noopener noreferrer" hidden>Open anyway</a><p id="open-note">We don’t open it for you.</p></div></div>
+          <ol class="train" id="train" aria-label="Every stop on the way"></ol>
+          <div class="why" id="why"></div>
+          <div class="others" id="others" hidden><h3>Other links in your text</h3><ul id="others-list"></ul><p class="note" id="others-more" hidden></p></div>
+        </div>
+        <div class="notice" id="notice" hidden><h3 id="notice-title"></h3><p id="notice-text"></p><button class="btn btn--black" type="button" id="notice-retry"><span class="roll">Try again</span></button></div>
+      </div></section>
+
+      <section class="band how" id="how" aria-labelledby="how-title"><div class="wrap">
+        <h2 id="how-title" class="sec-h">How LinkEye checks a link</h2>
+        <p class="how-lead">Three steps, and you never touch the website yourself.</p>
+        <div class="words">
+          <article class="word-card"><h3>Follow</h3><p>Our server asks the link where it leads, one stop at a time, without loading the page on your phone.</p><ul><li>Up to 10 stops</li><li>Shorteners and tracking links unwrapped</li><li>Private network addresses refused</li></ul></article>
+          <article class="word-card"><h3>Inspect</h3><p>Every stop is checked for the signs scams leave behind.</p><ul><li>Who really owns the website</li><li>How old the website is</li><li>Brand names used as a disguise</li><li>Look-alike letters</li></ul></article>
+          <article class="word-card"><h3>Explain</h3><p>You get a verdict in plain words, the reasons behind it, and what to do next.</p><ul><li>Looks safe, Be careful or Likely scam</li><li>The real website, highlighted</li><li>Every stop on the way</li></ul></article>
+        </div>
+      </div></section>
+
+      <section class="band verdicts" id="verdicts" aria-labelledby="verdicts-title"><div class="wrap">
+        <h2 id="verdicts-title" class="sec-h">What the verdicts mean</h2>
+        <div class="vgrid">
+          <article class="vcard vcard--safe"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="shape-safe shape-edge" cx="32" cy="32" r="28" stroke-width="4"/><path class="shape-edge" d="M20 33l8 8 16-18" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Looks safe</h3><p>No red flags found. That isn’t a promise: new scam sites appear every day.</p><p class="todo">Still never share a password or card details just because a message asked.</p></article>
+          <article class="vcard vcard--careful"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="shape-careful shape-edge" d="M32 5 61 57H3Z" stroke-width="4" stroke-linejoin="round"/><path class="shape-edge" d="M32 24v15" stroke-width="6" stroke-linecap="round"/><circle class="shape-ink" cx="32" cy="48" r="3.6"/></svg><h3>Be careful</h3><p>Something looks off, such as a very new website or a link that hides where it goes.</p><p class="todo">Don’t enter details. Open the company’s own app or type its address yourself.</p></article>
+          <article class="vcard vcard--scam"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="shape-scam shape-edge" d="M21 3h22l18 18v22L43 61H21L3 43V21Z" stroke-width="4"/><path class="shape-light" d="M32 16v20" stroke-width="7" stroke-linecap="round"/><circle class="shape-light" cx="32" cy="47" r="4.2"/></svg><h3>Likely scam</h3><p>Strong signs of a scam, such as a brand name used as a disguise on a brand-new website.</p><p class="todo">Don’t tap it. Delete the message, or forward a scam text to 7726.</p></article>
+        </div>
+      </div></section>
+
+      <section class="band privacy" id="privacy" aria-labelledby="privacy-title"><div class="wrap">
+        <h2 id="privacy-title" class="sec-h">Your privacy, in four lines</h2>
+        <ul class="promises">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6"/></svg>We don’t keep what you paste.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6"/></svg>The page never opens on your phone.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6"/></svg>Nothing you paste goes to analytics.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6"/></svg>QR codes are read on your phone.</li>
+        </ul>
+        <p class="priv-note">LinkEye is open source, so anyone can check these promises in the code. The full notice says exactly what is sent where.</p>
+        <div class="row"><a class="btn btn--yellow gh" href="https://github.com/vinitrami-Soc/LinkEye">Read the code on GitHub</a><a class="btn btn--yellow gh" href="/privacy/">Read the privacy notice</a></div>
+      </div></section>
+
+      <section class="band tapped" id="tapped" aria-labelledby="tapped-title"><div class="wrap">
+        <h2 id="tapped-title" class="sec-h">Already tapped a scam link?</h2>
+        <div class="tgrid">
+          <article class="tcard"><h3>You entered card or bank details</h3><p>Call your bank now on the number on the back of your card. The sooner you call, the more they can do.</p></article>
+          <article class="tcard"><h3>You entered a password</h3><p>Change it on the real website, and anywhere else you use it. Turn on two-step sign-in.</p></article>
+          <article class="tcard"><h3>You only opened the page</h3><p>Close it and don’t enter anything. Forward the scam text to 7726, a free UK number that helps networks block it.</p></article>
+        </div>
+      </div></section>
+
+      <section class="band faq" id="faq" aria-labelledby="faq-title"><div class="wrap">
+        <h2 id="faq-title" class="sec-h">Questions</h2>
+        <details><summary>Does LinkEye open the link?<i aria-hidden="true"></i></summary><p>No. Our server asks each stop where it leads, without loading the page in your browser. You never touch the website.</p></details>
+        <details><summary>Is “Looks safe” a guarantee?<i aria-hidden="true"></i></summary><p>No. It means we found no red flags. New scam sites appear every day, so stay careful with any message that asks for money, passwords or card details.</p></details>
+        <details><summary>What happens to what I paste?<i aria-hidden="true"></i></summary><p>It is used for the check and then dropped. We don’t store it, log it or send it to analytics. To learn a website’s age we ask its registry about the domain name only, never the full link.</p></details>
+        <details><summary>Can I check a QR code?<i aria-hidden="true"></i></summary><p>Yes. Pick a screenshot or photo of the code. It is read on your phone, and only the link inside is checked.</p></details>
+        <details><summary>Is it free?<i aria-hidden="true"></i></summary><p>Yes. LinkEye is free and open source under the MIT licence.</p></details>
+      </div></section>
+    </main>
+
+    <footer class="band site-foot"><div class="wrap">
+      <p class="giant" aria-hidden="true" id="giant">LinkEye</p>
+      <div class="foot-grid">
+        <p class="foot-lead">See where a link goes before you tap it. A free second opinion on links, scam texts and QR codes.</p>
+        <nav aria-label="Footer"><h2 class="foot-h">Site</h2><ul><li><a href="#check">Check a link</a></li><li><a href="#how">How it works</a></li><li><a href="#verdicts">What the verdicts mean</a></li><li><a href="/about/">About LinkEye</a></li></ul></nav>
+        <div><h2 class="foot-h">Trust</h2><ul><li><a href="/privacy/">Privacy notice</a></li><li><a href="https://github.com/vinitrami-Soc/LinkEye">Source code on GitHub</a></li><li>Open source, MIT licence</li></ul></div>
+        <div><h2 class="foot-h">Contact</h2><ul><li><a href="mailto:ramivinit@gmail.com">ramivinit@gmail.com</a></li><li>Made by Vinit Rami</li></ul></div>
+      </div>
+      <p class="foot-small">LinkEye gives a second opinion, not a guarantee.</p>
+    </div></footer>
+    <a class="to-top" id="to-top" href="#top" aria-label="Back to top"><svg class="ring" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" pathLength="1"/></svg><svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></a>
+  </body>
+</html>

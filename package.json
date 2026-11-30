@@ -1,0 +1,37 @@
+{
+  "name": "linkeye",
+  "version": "0.0.0",
+  "private": true,
+  "description": "See where a link really goes before you click it.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "contrast": "node scripts/check-contrast.mjs",
+    "test:e2e": "playwright test",
+    "og": "node scripts/render-og.mjs",
+    "test": "vitest run",
+    "test:ssrf": "vitest run tests/unit/ssrf.test.ts",
+    "lint": "biome lint server api src tests",
+    "preview": "vite preview --port 4173 --strictPort"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "5.3.0",
+    "@fontsource-variable/atkinson-hyperlegible-mono": "5.3.0",
+    "barcode-detector": "3.2.4",
+    "tldts": "7.5.4"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.8",
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.7",
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}

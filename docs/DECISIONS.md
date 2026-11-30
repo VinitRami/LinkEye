@@ -140,5 +140,127 @@ Checked 2026-11-29.
   for this session. Reading public repos with `git clone` works.
 - Consequence: the repo `vinitrami-Soc/linkeye` cannot be created or pushed to from here yet. Commits
   are made locally under `ramivinit@gmail.com`, the only email allowed in public.
-- Stack versions (Node LTS, Vite, TypeScript, test tools) are still to be checked against current docs
-  in Phase 0 step 2. Each gets recorded here with its release date.
+- Update, same day: the owner created the repo. Push works through the session's GitHub access, and the
+  first three commits are on `main`. GitHub reports the repo's canonical name as `vinitrami-Soc/LinkEye`.
+  The lowercase URL redirects to it.
+
+## D-003: Frontend stack (Phase 3, design pass)
+
+Checked 2026-11-29 on npm and nodejs.org. Every version is pinned exactly and the lockfile is committed.
+`npm audit` reports 0 vulnerabilities.
+
+| Package | Version | Published | Note |
+|---|---|---|---|
+| vite | 8.3.8 | 2026-11-11 | 8.4.0 is newer but only 3 days old, so it fails the 14-day rule |
+| typescript | 7.0.2 | 2026-07-08 | The native compiler. `tsc --noEmit` passes |
+| @playwright/test | 1.63.0 | 2026-09-04 | Matches the Chromium build already in the container. 1.65.1 is the latest |
+| @types/node | 22.20.7 | | Types for the config files only |
+| @fontsource-variable/fraunces | 5.3.0 | 2026-07-19 | OFL-1.1, self-hosted |
+| @fontsource-variable/atkinson-hyperlegible-next | 5.3.0 | 2026-07-19 | OFL-1.1, self-hosted |
+| @fontsource-variable/atkinson-hyperlegible-mono | 5.3.0 | 2026-07-19 | OFL-1.1, self-hosted |
+
+- **No UI framework.** Plain DOM through two tiny helpers (`h`, `s`) that only ever create text nodes.
+  The whole app is 14 KB of JavaScript, so a framework would add more than it saves.
+- **Vitest** is not installed yet. 5.1.0 (2026-11-02) is the candidate for Phase 2 unit tests.
+- **Node.** Current lines: 24 "Krypton" (LTS), 26 "Lithium" (LTS), 22 "Jod" (maintenance). The container
+  runs 22.23.5. `engines` says `>=22.12` for Vite 8. The Vercel Function's runtime gets picked in Phase 2,
+  after checking which versions Vercel supports on Hobby.
+- **Design system and states:** see `docs/DESIGN.md`.
+
+## D-004: Design skills from the owner's list (Phase 3, second pass)
+
+Checked 2026-11-29. The owner asked for nine skills: Taste, Frontend Design, UX Designer, App Store,
+UI UX Pro Max, Theme Factory, Transitions.dev, Canvas Design and Web Artifacts. Five were already
+installed. The other four were found, read and pinned the same way as D-001: each repo cloned into its own
+directory, every file type listed, network hosts and exec signals searched, nothing run.
+
+| Skill | Source and pin | Licence | Footprint | Decision |
+|---|---|---|---|---|
+| **Frontend Design** | Anthropic Directory `frontend-design` 1.1.1, `1.1.1-0fbfda5a91f4` (claude-plugins-official) | Apache-2.0 | One SKILL.md, no hooks or scripts. `diff -r` against the vetted copy: identical | Installed (local scope) |
+| **UX Designer** | `szilu/ux-designer-skill` `342ccb82` (2026-11-15) | MIT | SKILL.md and 34 reference docs. No scripts; hosts are only doc links | Installed to `~/.claude/skills/ux-designer` from the vetted checkout |
+| **Transitions.dev** | `jakubantalik/transitions.dev` `43d4cf88` (2026-11-28) | Transitions.dev licence (custom) | `transitions-dev` and `transitions-polish`: CSS snippets in markdown. No scripts in the skills | Installed to `~/.claude/skills/` from the vetted checkout. Free tier only |
+| **App Store Screenshots** | `ParthJadhav/app-store-screenshots` `e889033b` (2026-11-07) | MIT | SKILL.md, a Next.js template, a simulator capture script. Its flow runs `bun install` and a dev server | Installed (inert until used). Template not scaffolded yet |
+
+Notes:
+
+- **Transitions.dev licence.** Free transitions and skills may be used, modified and shipped in personal and
+  commercial projects. The library itself may not be redistributed as a competing product. LinkEye uses
+  four adapted snippets inside its own stylesheet, each marked with a comment; the skill files are not
+  copied into this repo. Paid Pro and Business plans are not used. The repo's last commit is one day old;
+  the 14-day rule is about npm packages, and these snippets were read and adapted by hand, not executed.
+- **App Store Screenshots** is built for App Store and Google Play listings. LinkEye has neither. Its copy
+  rules were used to write `design/install-screenshots.md` for the PWA install sheet. The Next.js editor
+  will be scaffolded in the PWA phase, after its dependencies are vetted.
+- **UI UX Pro Max** ran its own `scripts/search.py`. Checked first: no network calls, no subprocess, no
+  eval. It has to run without `python3 -I` because it imports its own sibling module.
+- **Web Artifacts** scaffolds React and shadcn. LinkEye is plain TypeScript, so its bundling idea was used:
+  the production build was inlined into one file and published as a private artifact for review.
+- How each skill shaped the design, and how conflicts were settled: `docs/DESIGN.md`.
+
+## D-005: Display font
+
+Checked 2026-11-29. Fraunces is dropped. Headings now use Atkinson Hyperlegible Next at 800, so the site
+uses one family plus its mono. Reasons: Taste lists Fraunces as the most over-used model serif, Frontend
+Design asks for a deliberate face, and Atkinson's purpose (telling confusable letters apart) is LinkEye's
+purpose. `@fontsource-variable/fraunces` was uninstalled the same day, so it is out of `package.json` and
+the lockfile as well as the build.
+
+## D-006: Engine stack and the backend's dependencies (Phase 2)
+
+Checked 2026-11-30. Each package is pinned to an exact version at least two weeks old, checked for
+install scripts (none), and installed with `--ignore-scripts`.
+
+| Package | Version | Licence | Why | Notes |
+|---|---|---|---|---|
+| `tldts` (+ `tldts-core`) | 7.5.4 (2026-11-15) | MIT | Public Suffix List: the registrable domain | 7.6.4 was published today; not used until it is two weeks old |
+| `vitest` | 5.1.0 (2026-11-02) | MIT | Unit tests and the SSRF suite | Installed with `--legacy-peer-deps` because npm 10.9.9 crashes (`reading 'edgesOut'`) on its optional peers. Its one real peer, `vite`, was already installed. `npm ci` from the lockfile works cleanly |
+| `@biomejs/biome` | 2.6.8 (2026-11-15) | MIT or Apache-2.0 | `npm run lint` | One binary, no plugins |
+
+Not a dependency on purpose:
+
+- IP ranges use Node's built-in `net.BlockList`, not `ipaddr.js`.
+- Requests use `node:http` and `node:https` with a custom `lookup`, not `fetch`, because `fetch` cannot pin
+  the checked address for the connection.
+- RDAP uses the built-in `fetch` (fixed registry hosts from the IANA bootstrap, redirects refused).
+
+GitHub Actions are pinned by commit: `actions/checkout` v7.0.1 `3d3c42e5aac5ba805825da76410c181273ba90b1`
+(2026-07-17), `actions/setup-node` v7.1.0 `949feb2413d6458794dcd2491c4babbbce0c15c1` (2026-10-07).
+
+Threat feeds (URLhaus, Google Web Risk) are not used in v1. Both need an account or a billing account,
+which is the owner's call (`docs/RESEARCH.md`).
+
+### Incident: an unvetted package ran through `npx` (2026-11-30)
+
+While installing Biome, the dev install failed, and the next command, `npx biome --version`, found no
+local `biome` binary. npx then downloaded and ran a different, unrelated package named `biome` (0.3.3, an
+old environment-variable manager) with its dependencies, including `core-js@2`, whose postinstall prints
+a donation banner.
+
+What it did, from reading its code: `--version` printed its version; its start-up code created an empty
+`~/.biome` folder. Nothing in the repo changed (`git status` showed only the intended `package.json` and
+lockfile edits). No credentials are stored in this container's home folder.
+
+Clean-up: deleted its npx cache folder and `~/.biome`.
+
+Rule from now on: never run `npx <name>` for a tool. Use `./node_modules/.bin/<tool>`, an npm script, or
+`npx --no-install`, so a missing local package fails instead of fetching one by name.
+
+## D-007: Building the final design (Kinetic Type) into the app
+
+Checked 2026-11-30.
+
+| Package | Version | Licence | Why | Notes |
+|---|---|---|---|---|
+| `@fontsource-variable/archivo` | 5.3.0 (2026-07-19) | OFL-1.1 | The display face, with the width axis the design animates (`wdth.css`) | Self-hosted |
+| `barcode-detector` | 3.2.4 (2026-11-15) | MIT | QR decoding where the browser has no `BarcodeDetector` | Loaded only when someone picks a picture |
+| `zxing-wasm` | 3.1.7 (2026-11-15, exact dependency of the above) | MIT | The decoder itself (WebAssembly) | Its default fetches the `.wasm` file from fastly.jsdelivr.net; overridden with `setZXingModuleOverrides` to the copy Vite builds into `dist/assets` |
+
+- Removed: `@fontsource-variable/atkinson-hyperlegible-next` (headings are Archivo now). Atkinson
+  Hyperlegible Mono stays for addresses.
+- CSP gains `'wasm-unsafe-eval'` for the QR decoder (WebAssembly only, not `eval`).
+- `vercel.json` sends the CSP, `nosniff`, `no-referrer`, a closed `Permissions-Policy`, COOP and HSTS.
+- Biome: `complexity/noImportantStyles` is off (`biome.jsonc`) because `[hidden]` and the reduced-motion
+  block need `!important`.
+- The `theme-color` meta tag keeps a hex value (`#2433ff`); meta tags cannot read CSS tokens.
+- The old demo build (`?demo=` states) is gone. End-to-end tests now run the production build with the
+  API mocked per test.
