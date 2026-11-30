@@ -106,8 +106,15 @@ Not done yet:
 - Owner decisions: URLhaus key, Google Web Risk billing (`docs/RESEARCH.md`).
 - PWA and share target, Lighthouse, a real-phone check, `ponytail-review` on the PR.
 
+Review fixes (ponytail-review findings 1 to 3) are in, each bug with a regression test that failed first.
+Running the dev server against the real engine found three wording slips for stopped links; fixed and
+tested. Real-engine run here: a metadata address is blocked as Likely scam, an unusual port and an
+unreachable site come back as Be careful, text without a link gets the field error. A clickable test
+preview (sample answers made by the real verdict code, no server) was published for the owner.
+
 Next:
-- Owner: say yes to the first preview and production deploy, and do the Vercel and DNS steps.
+- Owner: try the test preview; say yes to the first preview and production deploy, and do the Vercel and
+  DNS steps.
 - Owner: look at the screenshots and the PR. Compare with the portfolio and PhishHawk, which the build
   container could not load.
 - Phase 0 step 2: research current state (Vercel Hobby limits, Node LTS, OWASP SSRF, UTS #39, RDAP,
