@@ -28,6 +28,49 @@ describe('verdict', () => {
     expect(r.finalUrl).toBe('https://royalmail.com.secure-login.example/pay');
   });
 
+  // Found on the live deploy: tricks were checked only where a link ended. A scam address can bounce a
+  // checker on to a clean site, so the address the message shows must be checked too.
+  it('a link that starts at a bare number is a likely scam, wherever it ends', () => {
+    const r = buildResult(
+      new URL('http://1.1.1.1/verify'),
+      route([hop('http://1.1.1.1/verify', 301), hop('https://one.one.one.one/verify', 404)]),
+      4212,
+    );
+    expect(r.level).toBe('scam');
+    expect(r.reasons[0]?.text).toBe('The link goes to a bare number, not a named website.');
+  });
+
+  it('a brand decoy in the address you were sent is a likely scam, even when it bounces to the real site', () => {
+    const r = buildResult(
+      new URL('https://royalmail.com.parcel-fee.example/p'),
+      route([hop('https://royalmail.com.parcel-fee.example/p', 302), hop('https://www.royalmail.com/', 200)]),
+      11402,
+    );
+    expect(r.level).toBe('scam');
+    expect(r.summary).toBe('This link pretends to be Royal Mail. It ends up on royalmail.com.');
+    expect(r.reasons[0]?.text).toContain('in front of a different website, parcel-fee.example.');
+  });
+
+  it('a look-alike address you were sent is a likely scam, even when it bounces to the real site', () => {
+    const r = buildResult(
+      new URL('https://xn--pypal-4ve.example/login'),
+      route([hop('https://xn--pypal-4ve.example/login', 302), hop('https://www.paypal.com/', 200)]),
+      10000,
+    );
+    expect(r.level).toBe('scam');
+    expect(r.summary).toBe('This link pretends to be PayPal. It ends up on paypal.com.');
+    expect(r.reasons[0]?.text).toBe('xn--pypal-4ve.example is spelled to look like PayPal, with letters swapped for look-alikes.');
+  });
+
+  it("a brand's own redirect on to its own website still looks safe", () => {
+    const r = buildResult(
+      new URL('https://click.email.royalmail.com/x'),
+      route([hop('https://click.email.royalmail.com/x', 302), hop('https://www.royalmail.com/', 200)]),
+      11402,
+    );
+    expect(r.level).toBe('safe');
+  });
+
   it('a plain old website with no red flags looks safe, worded without a promise', () => {
     const r = buildResult(new URL('https://www.gov.uk/'), route([hop('https://www.gov.uk/', 200)]), 9000);
     expect(r.level).toBe('safe');

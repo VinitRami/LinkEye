@@ -151,4 +151,26 @@ Done:
 - Added `README.md`, `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and `CHANGELOG.md`.
 - A new share image (`public/og.png`) and README pictures (`docs/readme/`), rendered from the built site
   with `npm run og`.
-- Tag `v1.0.0` on `main`.
+- Tag `v1.0.0`: not pushed. GitHub refused tag and repository-settings writes from the cloud session,
+  so the owner creates the release, the About box, the topics and the social preview by hand.
+
+## 2026-11-30: First deploy, checked against the real internet
+
+The owner imported `VinitRami/LinkEye` into Vercel: `https://link-eye-rosy.vercel.app/`.
+
+Checked live from this session (requests to the deploy only; the resolver on Vercel did the fetching):
+- Every security header from `vercel.json` is served: CSP, nosniff, no-referrer, Permissions-Policy, COOP,
+  HSTS.
+- 11 real addresses came out as expected, each check in about a second: gov.uk, royalmail.com, nhs.uk,
+  bbc.co.uk (two redirects), login.microsoftonline.com, hsbc.co.uk, amazon.co.uk, paypal.com, evri.com and
+  apple.com look safe, with real registration ages from RDAP; `bit.ly/` is Be careful for the shortener.
+- The SSRF guard holds on Vercel: the metadata address, `localhost` and `2130706433` are refused without a
+  request.
+- A brand decoy and a look-alike on reserved `.example` addresses are Likely scam.
+
+Bug found: `http://1.1.1.1/verify` came out as Looks safe. The bare-IP, brand-address and look-alike checks
+looked only at the last stop, so a scam address that bounces a checker on to a clean site passed. Fixed
+test-first: those checks now look at the address the message shows as well (`docs/SPEC.md`). Four new
+tests, three of which failed before the fix; 200 unit tests and the 99 SSRF tests pass.
+
+Not checked yet: live phishing links from a public feed; the custom domain.

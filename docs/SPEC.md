@@ -91,6 +91,10 @@ record) stated in plain words. The verdict weighs them:
 - **Be careful:** one strong sign, or any **warning**.
 - **Looks safe:** none of them, worded "No red flags found", never as a promise.
 
+The brand-address, look-alike and bare-IP checks look at both ends of the route: the address the message
+shows and the last stop. A scam address can bounce a checker on to a clean site, so a trick in the address
+you were sent counts even when the route ends somewhere harmless.
+
 | Check | Kind | Reason (plain words) |
 |---|---|---|
 | A brand's real address written in front of another website (`royalmail.com.secure-login.example`) | proof | "The address puts Royal Mail’s real address in front of a different website, secure-login.example." |
