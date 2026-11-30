@@ -2,7 +2,7 @@
 
 LinkEye is a website that shows where a link really goes before anyone clicks it. Paste a link, a scam
 text or a QR screenshot, and it shows every redirect hop, the final landing and a plain-English verdict.
-Owner: Vinit Rami. Public repo `vinitrami-Soc/linkeye`, MIT. Target domain `linkeye.vinitrami.co.in`.
+Owner: Vinit Rami. Public repo `VinitRami/LinkEye`, MIT. Target domain `linkeye.vinitrami.co.in`.
 
 Work like a senior engineer who is also a security analyst. Plan first, keep the code small, test
 everything, and treat every URL a visitor pastes as hostile.
@@ -81,7 +81,7 @@ npm run contrast      # WCAG contrast and sRGB gamut for every colour token
 npm run build         # production build to dist/
 npm run preview       # serves dist/ with the production CSP on port 4173
 npm run test:e2e      # builds, serves with the real CSP, runs Playwright with the API mocked
-npm run og            # renders design/og-source.html to public/og.png (1200 x 630)
+npm run og            # builds, then renders public/og.png and the README pictures in docs/readme/
 ```
 
 Screenshots land in `design/screenshots/` (git-ignored). The final design (Kinetic Type) is recorded in
