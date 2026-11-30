@@ -65,6 +65,12 @@ export function buildResult(input: URL, route: FollowResult, ageDays: number | n
   const domain = registrable(finalHost);
   const shown = domain ?? finalHost;
   const brand = brandCheck(finalHost);
+  // Proof of a trick counts where the link starts (the address the message shows) as well as where it ends:
+  // a scam address can bounce a checker on to a clean site.
+  const startHost = host(input);
+  const pretend = [finalHost, startHost]
+    .map((h) => ({ site: registrable(h) ?? h, hit: brandCheck(h) }))
+    .find(({ hit }) => hit?.kind === 'decoy' || hit?.kind === 'lookalike');
   const platform = hostingPlatform(finalHost);
   // Strong signs: one alone means Be careful; two together mean Likely scam (docs/SPEC.md).
   const strong: string[] = [];
@@ -74,11 +80,11 @@ export function buildResult(input: URL, route: FollowResult, ageDays: number | n
   if (input.username || input.password) {
     danger.push(`Everything before the @ in this link is ignored. The real website is ${shown}.`);
   }
-  if (isIpHost(finalHost)) danger.push('The link goes to a bare number, not a named website.');
-  if (brand?.kind === 'decoy') {
-    danger.push(`The address puts ${brand.brand}’s real address in front of a different website, ${shown}. Scammers do this to fool a quick glance.`);
+  if (isIpHost(finalHost) || isIpHost(startHost)) danger.push('The link goes to a bare number, not a named website.');
+  if (pretend?.hit?.kind === 'decoy') {
+    danger.push(`The address puts ${pretend.hit.brand}’s real address in front of a different website, ${pretend.site}. Scammers do this to fool a quick glance.`);
   }
-  if (brand?.kind === 'lookalike') danger.push(`${shown} is spelled to look like ${brand.brand}, with letters swapped for look-alikes.`);
+  if (pretend?.hit?.kind === 'lookalike') danger.push(`${pretend.site} is spelled to look like ${pretend.hit.brand}, with letters swapped for look-alikes.`);
 
   if (brand?.kind === 'name') strong.push(`The address contains the name ${brand.brand}, but the website belongs to ${shown}.`);
   if (brand?.kind === 'typo') strong.push(`${shown} is one letter away from ${brand.brand}’s name.`);
@@ -101,8 +107,8 @@ export function buildResult(input: URL, route: FollowResult, ageDays: number | n
   const summary =
     level === 'safe'
       ? `No red flags found. ${ends}`
-      : brand && (brand.kind === 'decoy' || brand.kind === 'lookalike')
-        ? `This link pretends to be ${brand.brand}. ${ends}`
+      : pretend?.hit
+        ? `This link pretends to be ${pretend.hit.brand}. ${ends}`
         : level === 'scam' && brand
           ? `This link uses the name ${brand.brand}, but the website isn’t ${brand.brand}’s. ${ends}`
           : level === 'scam'
