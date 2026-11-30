@@ -58,13 +58,3 @@ export interface InspectResponse {
 }
 
 export type ApiError = 'invalid' | 'no-link' | 'method' | 'too-large' | 'type' | 'rate' | 'server';
-
-export type Source = 'text' | 'qr' | 'example';
-
-export type ErrorCode = 'timeout' | 'blocked' | 'server' | 'offline' | 'preview';
-
-export type View =
-  | { kind: 'empty' }
-  | { kind: 'checking'; hop: number; host: string }
-  | { kind: 'results'; source: Source; links: LinkResult[] }
-  | { kind: 'error'; code: ErrorCode; partial?: LinkResult };

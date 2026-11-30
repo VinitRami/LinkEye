@@ -316,3 +316,35 @@ test.describe('QR code', () => {
     expect(problems, 'console errors (the CSP is enforced)').toEqual([]);
   });
 });
+
+test.describe('review fixes', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('a check that lands while the example route is playing still replays the real route, stop by stop', async ({ page }) => {
+    await mockApi(page, 'scam');
+    await page.goto('/');
+    await page.evaluate(() => {
+      const w = window as unknown as { progressSeen: string[] };
+      w.progressSeen = [];
+      const el = document.querySelector('#progress');
+      if (el) new MutationObserver(() => w.progressSeen.push(el.textContent ?? '')).observe(el, { childList: true, characterData: true, subtree: true });
+    });
+    await page.locator('#replay').click();
+    await page.locator('#input').fill('https://bit.ly/x');
+    await page.locator('#go').click();
+    await expect(page.locator('#result')).toHaveClass(/is-in/, { timeout: 15_000 });
+    await expect(page.locator('#progress')).toContainText('The real website is parcel-help.example', { timeout: 15_000 });
+    const seen = await page.evaluate(() => (window as unknown as { progressSeen: string[] }).progressSeen);
+    expect(seen).toContain('Stop 1 of 2: bit.ly');
+  });
+
+  test('a stop on an IPv6 address shows the address itself in the tunnel', async ({ page }) => {
+    const ipv6: LinkResult = { ...safe, hops: [hop(1, '2606:4700::1111', '2606:4700::1111', 'start', 302), hop(2, 'www.gov.uk', 'www.gov.uk', 'final', 200)] };
+    await page.route('**/api/inspect', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ results: [ipv6], more: 0 }) }));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await page.locator('#input').fill('http://[2606:4700::1111]/');
+    await page.locator('#go').click();
+    await expect(page.locator('#tunnel .frame .th')).toHaveText('2606:4700::1111');
+  });
+});

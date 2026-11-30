@@ -38,8 +38,7 @@ export function buildResult(input: URL, route: FollowResult, ageDays: number | n
   const hops: Hop[] = route.hops.map((h, i) => {
     const isLast = i === route.hops.length - 1;
     const shortener = isShortener(host(h.url));
-    let kind: HopKind = isLast && reached ? 'final' : shortener ? 'shortener' : i === 0 ? 'start' : 'redirect';
-    if (i === 0 && !isLast && !shortener) kind = 'start';
+    const kind: HopKind = isLast && reached ? 'final' : shortener ? 'shortener' : i === 0 ? 'start' : 'redirect';
     const flags: Flag[] = [];
     if (shortener) flags.push({ severity: 'warn', text: 'Hides the real address' });
     if (isLast && route.stopped) flags.push({ severity: route.stopped === 'blocked' ? 'danger' : 'warn', text: STOP_NOTES[route.stopped]! });

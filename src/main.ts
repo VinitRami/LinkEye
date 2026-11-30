@@ -6,7 +6,7 @@ import { initGiant, initHeader, initHeadline, initMagnet, initMarquee, reduce, s
 import { initLoupe } from './loupe';
 import type { InspectResponse } from './model';
 import { readQr } from './qr';
-import { LABEL, type NoticeKind, playRoute, render, renderOthers, showNotice, spin } from './result';
+import { LABEL, type NoticeKind, playRoute, render, renderOthers, routeIdle, showNotice, spin } from './result';
 import { SAMPLE, SAMPLE_TEXT } from './sample';
 
 function must<T extends Element>(selector: string): T {
@@ -180,6 +180,7 @@ async function show(index: number): Promise<void> {
   if (!current) return;
   const result = current.results[index];
   if (!result) return;
+  await routeIdle();
   section.classList.remove('is-in');
   render(result);
   renderOthers(current.results, index, current.more, (i) => void show(i));

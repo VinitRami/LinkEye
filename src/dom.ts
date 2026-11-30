@@ -22,13 +22,3 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   fill(el, attrs, kids);
   return el;
 }
-
-export function s<K extends keyof SVGElementTagNameMap>(
-  tag: K,
-  attrs: Attrs = {},
-  ...kids: Child[]
-): SVGElementTagNameMap[K] {
-  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  fill(el, attrs, kids);
-  return el;
-}

@@ -2,7 +2,7 @@
 // under the lens, every stop and the reasons. Text only goes in as text nodes (src/dom.ts).
 import { splitAddress } from './address';
 import { h } from './dom';
-import { reduce, setLabel, setReel, spinReels, tilt } from './kinetic';
+import { reduce, setReel, spinReels, tilt } from './kinetic';
 import type { Hop, Level, LinkResult } from './model';
 
 const $ = <T extends Element>(s: string) => document.querySelector<T>(s) as T;
@@ -13,9 +13,14 @@ const KIND: Record<Hop['kind'], string> = { start: 'Start', shortener: 'Link sho
 
 const plural = (n: number, word: string) => `${word}${n === 1 ? '' : 's'}`;
 
-function hostLine(hop: Hop): HTMLElement {
+/** The label part of a stop's host, and the part that says who runs it. */
+function hostParts(hop: Hop): { sub: string; reg: string } {
   const sub = hop.host.endsWith(hop.domain) ? hop.host.slice(0, hop.host.length - hop.domain.length) : '';
-  const reg = sub ? hop.domain : hop.host;
+  return { sub, reg: sub ? hop.domain : hop.host };
+}
+
+function hostLine(hop: Hop): HTMLElement {
+  const { sub, reg } = hostParts(hop);
   return h('p', { class: 'host' }, sub && h('span', { class: 'sub' }, sub), h('b', {}, reg));
 }
 
@@ -27,7 +32,7 @@ function stopLine(hop: Hop, last: boolean, stopped: boolean): string {
 }
 
 function frame(hop: Hop): HTMLElement {
-  const parts = splitAddress(`https://${hop.host}/`, hop.domain);
+  const parts = hostParts(hop);
   return h(
     'div',
     { class: 'frame' },
@@ -138,6 +143,11 @@ export function render(result: LinkResult): void {
 
 /** Replays the route: each stop flies in from the distance, then the label part falls away. */
 let running: Promise<void> | null = null;
+
+/** Resolves once no route is playing, so a new result is never drawn under an old animation. */
+export function routeIdle(): Promise<void> {
+  return running ?? Promise.resolve();
+}
 export function playRoute(onStop?: (i: number, total: number) => void): Promise<void> {
   if (running) return running;
   const tunnel = $<HTMLElement>('#tunnel');
@@ -216,4 +226,3 @@ export function spin(): void {
   spinReels($('#stats'));
 }
 
-export { setLabel };
