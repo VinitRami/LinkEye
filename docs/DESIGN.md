@@ -174,6 +174,65 @@ production bundle, and a test checks that.
 | App Store Screenshots wants one accented word per headline | Rejected by Hallmark and Frontend Design; the lens band carries emphasis |
 | Web Artifacts scaffolds a React app | The real build was bundled into one file instead of rewritten |
 
+## Round three: four animated prototypes (2026-11-30)
+
+The owner did not like the second pass and asked for three or four prototypes with animation, effects
+and 3D on buttons, text and everything, using UI UX Pro Max and the other skills. Four were built, each a
+full page with the same content (hero, checker, example result, route, how it works) so they compare
+fairly. They are private artifacts for now; the owner picks one (or a mix) before any of it reaches
+`src/`.
+
+| # | Prototype | Idea | 3D and motion | Link |
+|---|---|---|---|---|
+| 1 | Glass Lens | An optician's magnifier at night | WebGL glass magnifier (three.js) that really refracts the address and settles on the real domain; 3D press buttons with light sweep; cards that tilt with a cursor glare; words flip up in 3D | [open](https://claude.ai/artifact/XikGTjXndBgMdTFyp8XRqZ) |
+| 2 | Clay | Modelling clay, friendly | Clay eyeball whose pupil follows the pointer, blinks and squints at a scam; squishy clay buttons; hops as clay beads that pop in | [open](https://claude.ai/artifact/UMiKQSPK5QezSz5LgzzPew) |
+| 3 | X-ray | A radiology reading room | Message as film on a 3D lightbox that leans toward the pointer; scan beam; grease-pencil ring drawn around the link; hops as X-ray films fanned in 3D | [open](https://claude.ai/artifact/PjtH8SxAoyj4QHDakkTkHT) |
+| 4 | Kinetic Type | A printer's proof under a loupe | Giant extruded headline that widens on the width axis and leans with the pointer; draggable magnifier over the full address; scam-phrase marquee; verdict letters fall into place | [open](https://claude.ai/artifact/8xk7dNUJDSXiydEn7EQDTi) |
+
+Comparison board with laptop and phone screenshots: [LinkEye prototypes](https://claude.ai/artifact/DRYUNsSge5MfrDsLahhm4t).
+
+How the skills were used this round:
+
+- **UI UX Pro Max:** style search for the four directions. Results used: Liquid Glass and Modern Dark
+  Cinema (P1), Claymorphism (P2), Kinetic Typography and Kinetic Brutalism (P4). Its Cyberpunk and HUD
+  results (neon cyan on black) were replaced by a radiology lightbox for P3: same "scanner" idea, without
+  the neon-on-black look that the artifact design guidance lists as a machine-made trope.
+- **Transitions.dev:** 18 staggered text reveal (a different version per prototype), 19 card tilt with
+  cursor glare, 12 error shake, 31 matrix dot loader (P3), 04 label swap on Copy link (simplified).
+- **Frontend Design and Taste:** one idea per page taken from a real object (lens, clay, lightbox, loupe),
+  one large picture that carries it, committed colour.
+- **Hallmark:** its calm, low-motion rule is overruled here by the owner's explicit request. Its other
+  rules still held: no em dashes, 44 px targets, plain copy, colour never the only signal.
+- **humanizer** for copy, **AccessLint** for WCAG 2.2.
+
+Kept from the earlier passes in all four: the address under the lens (registrable domain bold and
+highlighted, the rest muted), verdict shapes (octagon for scam), no clickable destination, "Sample data"
+labels, a visible error for an empty submit, reduced-motion fallbacks.
+
+Evidence (local, Chromium with SwiftShader WebGL, CDN routed to the identical npm file):
+
+- Each prototype at 1440 x 900, 390 x 844, and 390 x 844 with reduced motion: no sideways scroll, no
+  target under 44 px, no wrapped buttons, no console errors, empty submit marks the field, the check flow
+  reaches "Your result", WebGL running in P1.
+- AccessLint: 0 WCAG 2.2 violations on all four.
+- Bugs found and fixed on the way: three.js transmission ignores transparent objects (the glass showed
+  nothing until the address plane was made opaque); the real domain broke at its hyphen; the magnifier's
+  zoom layer leaked sideways scroll; `transition-duration:.01ms` in the reduced-motion rule made
+  `font-size` transition, so the loupe measured the wrong width (now `transition:none`).
+
+Not checked: real phones, Safari and Firefox, WebGL performance on low-end Android.
+
+Production notes, whichever is picked:
+
+- The prototype sources live in the artifacts, not in this repo, because CLAUDE.md allows raw colours and
+  fonts only in `src/styles/tokens.css`. The chosen one gets rebuilt on the tokens.
+- P1 loads three.js 0.158.0 (the last release with a UMD build) from jsDelivr with an SRI hash, which the
+  artifact host needs. Production must self-host it under the `'self'` CSP and should load it only when
+  WebGL is available; the page already falls back to plain text without it. The UMD file is about 650 KB
+  minified (157 KB gzipped); a tree-shaken module build would be smaller. Check the weight before choosing P1.
+- P2, P3 and P4 are CSS and a little JS; no library.
+- Fonts come from Google Fonts in the prototypes; production self-hosts from Fontsource as now.
+
 ## Looking different from the owner's other sites
 
 Aperture is dark, built around a camera, with red and blue accents. LinkEye is light, built around an

@@ -56,7 +56,18 @@ What changed in the UI:
 Evidence: contrast 24 pairs pass in both schemes; 149 Playwright tests pass; AccessLint 0 violations on 5
 pages; `npm audit` 0 vulnerabilities.
 
+## 2026-11-30: Round three, four animated prototypes
+
+The owner did not like pass two and asked for 3 or 4 prototypes with animation, effects and 3D. Built
+four as private artifacts (Glass Lens with WebGL, Clay, X-ray, Kinetic Type) plus a comparison board.
+Details, links, skills used and evidence are in `docs/DESIGN.md` under "Round three".
+
+Evidence: all four pass the local check at 1440 px, 390 px and 390 px with reduced motion (no sideways
+scroll, targets of 44 px or more, no console errors, check flow works); AccessLint 0 violations on all
+four. Not tested on real phones or in Safari and Firefox.
+
 Next:
+- Owner: pick a prototype (or a mix), then it gets rebuilt on the tokens in `src/`.
 - Owner: look at the screenshots and the PR. Compare with the portfolio and PhishHawk, which the build
   container could not load.
 - Phase 0 step 2: research current state (Vercel Hobby limits, Node LTS, OWASP SSRF, UTS #39, RDAP,
