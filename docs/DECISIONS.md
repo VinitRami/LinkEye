@@ -286,3 +286,21 @@ Decided 2026-11-30, at the owner's request.
   checked 2026-11-30). The owner set London in the dashboard and redeployed, but the live API still ran in
   `iad1` (Washington), seen in the `x-vercel-id` header. Writing it in `vercel.json` makes it part of
   every deployment and keeps it in version control. A unit test keeps it.
+
+## D-010: brag (latent-spaces/brag) for the launch film
+
+Decided 2026-11-30, at the owner's request ("/brag use karke video").
+
+- Source: [latent-spaces/brag](https://github.com/latent-spaces/brag), MIT, by Shunit Haviv Hakimi. Pinned to
+  commit `06379432a9243c951dfcc051153be18d2d261044` (release 0.6.0, 2026-11-15).
+- Vetting: the plugin is two instruction skills, `/brag` and `/brag-slim`. No hooks, MCP servers, agents or
+  commands. `/brag` runs Hyperframes through `npx hyperframes` and ships music (ende.app licence) and sound
+  effects (Kenney, OpenGameArt); on Opus 5.5 it hands off to `/brag-slim`, which uses only the tools already
+  on the machine and must ask before fetching anything.
+- Installed: only `skills/brag-slim/SKILL.md`, copied into the session's `~/.claude/skills/brag-slim/`, not
+  into this repository. Nothing from the repository was run, and no `npx` was used.
+- Output: a 60-second film made outside the repository (local `brag-output/`, never committed). Its
+  soundtrack is synthesised in code, so no bundled or third-party audio is used. Brag's 15 to 25 second rule
+  gave way to the owner's one-minute brief.
+- Higgsfield vocal: quoted at 8.72 credits for 60 seconds with vocals; the account holds 0.05, so it was not
+  used. It needs the owner to buy credits first.
