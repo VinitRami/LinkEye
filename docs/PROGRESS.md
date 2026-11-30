@@ -140,3 +140,15 @@ Next:
 - Phase 0 step 2: research current state (Vercel Hobby limits, Node LTS, OWASP SSRF, UTS #39, RDAP,
   URLhaus and Web Risk terms, Web Share Target).
 - Phase 0 step 3: competitor scan into `docs/RESEARCH.md`.
+
+## 2026-11-30: New home on GitHub, and v1.0.0
+
+Done:
+- The repository moved to `VinitRami/LinkEye`, because Vercel is linked to the `VinitRami` GitHub account
+  and a GitHub transfer could not be finished. History copied unchanged (see D-008). The old
+  `vinitrami-Soc/LinkEye` is read-only from now on and can be archived by the owner.
+- Site links, `CLAUDE.md` and the docs point at the new repository.
+- Added `README.md`, `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and `CHANGELOG.md`.
+- A new share image (`public/og.png`) and README pictures (`docs/readme/`), rendered from the built site
+  with `npm run og`.
+- Tag `v1.0.0` on `main`.

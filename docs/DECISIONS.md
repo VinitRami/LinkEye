@@ -264,3 +264,13 @@ Checked 2026-11-30.
 - The `theme-color` meta tag keeps a hex value (`#2433ff`); meta tags cannot read CSS tokens.
 - The old demo build (`?demo=` states) is gone. End-to-end tests now run the production build with the
   API mocked per test.
+
+## D-008: New home for the repository
+
+Decided 2026-11-30.
+
+- The repository moved from `vinitrami-Soc/LinkEye` to `VinitRami/LinkEye`. Vercel is linked to the
+  `VinitRami` GitHub account, and a GitHub transfer of the old repository could not be finished.
+- The history was copied unchanged: `main` in the new repository starts at the same commit
+  (`d658dc6`) as the old one. No force-push, no rewrite.
+- The old repository is read-only from now on. The owner can archive it.
