@@ -75,10 +75,39 @@ Version 3, the final prototype, at the same link: tunnel grid removed, sticky he
 back-to-top button, How it works filled in, plus Verdicts, Privacy, Already tapped, Questions and a full
 footer. Local check, click-through test and AccessLint (0) all pass.
 
+Owner signed off version 3 and asked for the backend, with exactly this front end.
+
+## 2026-11-30: Phases 0 to 2, and the final design built in
+
+Branch `feat/engine`.
+
+- Phase 0: `docs/RESEARCH.md` (Vercel Hobby limits, Node 26 default with 24 pinned, OWASP SSRF, PSL,
+  RDAP, threat-feed terms, QR and share-target support, competitor scan).
+- Phase 1: `docs/SPEC.md` (API contract, limits, verdict rules) and `docs/THREAT-MODEL.md` (every rule
+  with its test).
+- Phase 2: the engine in `server/` and `api/inspect.ts`, written test-first: SSRF guard with a
+  connect-time DNS check, headers-only requests, manual redirects, registrable domain, brand and
+  look-alike checks, domain age over RDAP, verdict, rate limit. CI workflow with actions pinned by commit.
+- The final Kinetic Type design rebuilt in `index.html` and `src/` on tokens, wired to the API, with the
+  QR decoder self-hosted; About and Privacy rewritten in the same design and checked against the code.
+
+Evidence: 139 unit tests pass (17-case SSRF suite, four guard mutants all caught); 48 Playwright tests
+pass under the production CSP, including a real QR picture decoded in the browser with no request leaving
+the site; AccessLint 0 violations on three pages; 22 contrast pairs pass; typecheck and lint clean;
+`npm audit` 0 vulnerabilities.
+
+Incident: an unrelated package named `biome` ran once through a bare `npx` call. Read, cleaned up, and
+recorded in `docs/DECISIONS.md` (D-006) with a rule to stop it happening again.
+
+Not done yet:
+- No deploy: needs the owner's yes and Vercel set-up (CLAUDE.md: ask once before the first production
+  deploy). The engine has not yet run against the real internet: this container cannot reach outside
+  hosts, so every network answer in the tests is faked.
+- Owner decisions: URLhaus key, Google Web Risk billing (`docs/RESEARCH.md`).
+- PWA and share target, Lighthouse, a real-phone check, `ponytail-review` on the PR.
+
 Next:
-- Owner: sign off the final prototype.
-- Then the real backend (Phase 0 research, Phase 1 spec and threat model, Phase 2 engine with TDD), and
-  the chosen design rebuilt on the tokens in `src/`.
+- Owner: say yes to the first preview and production deploy, and do the Vercel and DNS steps.
 - Owner: look at the screenshots and the PR. Compare with the portfolio and PhishHawk, which the build
   container could not load.
 - Phase 0 step 2: research current state (Vercel Hobby limits, Node LTS, OWASP SSRF, UTS #39, RDAP,

@@ -75,7 +75,10 @@ Rules:
 - The destination is never a link by default. "Open anyway" only for a full "Looks safe" result, `http`
   or `https` only, `rel="noopener noreferrer"`, with a warning.
 - CSP: `default-src 'none'`; scripts, styles, fonts, images and `connect` from `'self'` only;
-  `frame-ancestors 'none'`; `base-uri 'none'`; `form-action 'self'`.
+  `frame-ancestors 'none'`; `base-uri 'none'`; `form-action 'self'`. `script-src` also has
+  `'wasm-unsafe-eval'` so the QR polyfill can compile its WebAssembly; it does not allow JavaScript `eval`.
+  The same CSP is in `vercel.json` and in the preview server, and a unit test keeps them equal.
+- No inline `style` attributes in the HTML (a test checks); motion uses classes and the CSSOM.
 
 ### T6. Supply chain
 

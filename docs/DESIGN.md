@@ -299,6 +299,26 @@ on laptops (CSS order); the back-to-top button covered the last footer line.
 Privacy and FAQ copy states the product rules from CLAUDE.md as promises. Each line must be checked
 against the real backend before launch.
 
+## Built into the app (2026-11-30)
+
+The owner signed off version 3 ("exact esa front end chaiye"). It now lives in `index.html`,
+`src/styles/tokens.css`, `src/styles/main.css` and `src/*.ts`, wired to `POST /api/inspect`:
+
+- `src/kinetic.ts`: headline, rolling and magnetic buttons, marquee, counters, card tilt, header, menu,
+  back to top. `src/loupe.ts`: the magnifier, which shows the real final address after a check.
+- `src/result.ts`: draws a real result into the tunnel (one frame per stop, the label part falls away,
+  the verdict stamp), the verdict, the counters (stops, website age, red flags), the address, every stop
+  and the reasons. Several links get a chooser; errors get a plain notice with Try again.
+- While the server works, the tunnel shows the checking state; when the answer arrives, the real route
+  is replayed stop by stop. The example stays labelled "Example result" until a real check.
+- Changes from the prototype, all required by the CSP or the token rule: no inline styles (classes and
+  CSSOM instead), self-hosted fonts, colours from tokens, verdict colours for Be careful and Looks safe
+  (the prototype only drew Likely scam), and About and Privacy pages in the same design.
+
+Evidence: 48 Playwright tests (7 states x 4 widths, plus behaviour, plain pages and the QR path) pass
+under the production CSP; AccessLint finds 0 violations on the home page, About and Privacy; 22 contrast
+pairs pass.
+
 ## Looking different from the owner's other sites
 
 Aperture is dark, built around a camera, with red and blue accents. LinkEye is light, built around an

@@ -11,19 +11,19 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:demo": "vite build --mode demo --outDir dist-demo",
-    "preview:demo": "vite preview --outDir dist-demo --port 4173 --strictPort",
     "typecheck": "tsc --noEmit",
     "contrast": "node scripts/check-contrast.mjs",
     "test:e2e": "playwright test",
     "og": "node scripts/render-og.mjs",
     "test": "vitest run",
     "test:ssrf": "vitest run tests/unit/ssrf.test.ts",
-    "lint": "biome lint server api tests/unit"
+    "lint": "biome lint server api src tests",
+    "preview": "vite preview --port 4173 --strictPort"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "5.3.0",
     "@fontsource-variable/atkinson-hyperlegible-mono": "5.3.0",
-    "@fontsource-variable/atkinson-hyperlegible-next": "5.3.0",
+    "barcode-detector": "3.2.4",
     "tldts": "7.5.4"
   },
   "devDependencies": {

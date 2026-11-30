@@ -4,7 +4,7 @@ import http from 'node:http';
 import https from 'node:https';
 import type { LookupFunction } from 'node:net';
 
-export const USER_AGENT = 'LinkEyeBot/1.0 (+https://linkeye.vinitrami.co.in/#how)';
+export const USER_AGENT = 'LinkEyeBot/1.0 (+https://linkeye.vinitrami.co.in/about/)';
 
 export interface HopAnswer {
   status: number;

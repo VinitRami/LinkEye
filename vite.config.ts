@@ -37,9 +37,10 @@ function devApi(): Plugin {
 
 // The CSP LinkEye will ship with (see docs/THREAT-MODEL.md, Phase 1). The preview server sends it
 // now so that any inline script or style, or any outside host, fails the end-to-end tests early.
-const csp = [
+export const csp = [
   "default-src 'none'",
-  "script-src 'self'",
+  // 'wasm-unsafe-eval' lets the QR polyfill compile its WebAssembly; it does not allow JS eval.
+  "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self'",
   "font-src 'self'",
   "img-src 'self'",

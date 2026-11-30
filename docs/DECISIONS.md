@@ -244,3 +244,23 @@ Clean-up: deleted its npx cache folder and `~/.biome`.
 
 Rule from now on: never run `npx <name>` for a tool. Use `./node_modules/.bin/<tool>`, an npm script, or
 `npx --no-install`, so a missing local package fails instead of fetching one by name.
+
+## D-007: Building the final design (Kinetic Type) into the app
+
+Checked 2026-11-30.
+
+| Package | Version | Licence | Why | Notes |
+|---|---|---|---|---|
+| `@fontsource-variable/archivo` | 5.3.0 (2026-07-19) | OFL-1.1 | The display face, with the width axis the design animates (`wdth.css`) | Self-hosted |
+| `barcode-detector` | 3.2.4 (2026-11-15) | MIT | QR decoding where the browser has no `BarcodeDetector` | Loaded only when someone picks a picture |
+| `zxing-wasm` | 3.1.7 (2026-11-15, exact dependency of the above) | MIT | The decoder itself (WebAssembly) | Its default fetches the `.wasm` file from fastly.jsdelivr.net; overridden with `setZXingModuleOverrides` to the copy Vite builds into `dist/assets` |
+
+- Removed: `@fontsource-variable/atkinson-hyperlegible-next` (headings are Archivo now). Atkinson
+  Hyperlegible Mono stays for addresses.
+- CSP gains `'wasm-unsafe-eval'` for the QR decoder (WebAssembly only, not `eval`).
+- `vercel.json` sends the CSP, `nosniff`, `no-referrer`, a closed `Permissions-Policy`, COOP and HSTS.
+- Biome: `complexity/noImportantStyles` is off (`biome.jsonc`) because `[hidden]` and the reduced-motion
+  block need `!important`.
+- The `theme-color` meta tag keeps a hex value (`#2433ff`); meta tags cannot read CSS tokens.
+- The old demo build (`?demo=` states) is gone. End-to-end tests now run the production build with the
+  API mocked per test.

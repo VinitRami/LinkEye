@@ -4,85 +4,44 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>About LinkEye</title>
-    <meta
-      name="description"
-      content="How LinkEye follows a link, how it reaches a verdict, what it can’t tell you, and what LinkEyeBot is."
-    />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f8fb" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a1016" />
+    <meta name="description" content="How LinkEye follows a link, how it reaches a verdict, what it can’t tell you, and what LinkEyeBot is." />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#2433ff" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles/main.css" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to the page</a>
-
-    <header class="wrap nav">
-      <a class="wordmark" href="/" aria-label="LinkEye, home">
-        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-          <circle class="mark__ring" cx="16" cy="16" r="13.5" />
-          <circle class="mark__pupil" cx="16" cy="16" r="6" />
-          <circle class="mark__glint" cx="18.6" cy="13.4" r="1.9" />
-        </svg>
-        <span>LinkEye</span>
-      </a>
-      <nav class="nav__links" aria-label="Site">
-        <a href="/about/" aria-current="page">About</a>
-        <a href="/privacy/">Privacy</a>
-      </nav>
-    </header>
-
-    <main id="main" class="wrap prose">
-      <div class="prose__body">
-        <h1>About LinkEye</h1>
-        <p class="lede">
-          LinkEye checks where a link really goes. You paste a link, a text message or a QR code, and it follows the
-          link one step at a time, so you can see every stop before you decide to open anything.
-        </p>
-
-        <h2>How it decides</h2>
-        <p>
-          LinkEye looks at each stop on the route for the signs scammers leave behind. A website name that copies a
-          bank or a delivery company. A name with letters from another alphabet. A site that was registered a few
-          days ago. An address built to fool you, like <code>https://google.com@another-site.example</code>.
-        </p>
-        <p>
-          Each sign has a weight. The verdict, Looks safe, Be careful or Likely scam, comes from adding them up, and
-          the biggest reasons are listed first.
-        </p>
-
-        <h2>What it can’t tell you</h2>
-        <p>
-          A link with no red flags is not proven safe. A brand-new scam site can look clean for a while, and a real
-          site can be hacked. If a message worries you, skip the link and go to the company’s own app or website.
-        </p>
-
-        <h2>If you saw LinkEyeBot in your logs</h2>
-        <p>
-          LinkEye’s server calls itself <code>LinkEyeBot/1.0 (+https://linkeye.vinitrami.co.in/about)</code>. If you
-          see it, someone asked LinkEye to check a link to your site. It sends a HEAD request, or a small GET if it
-          has to, reads at most 64 KB, follows up to 10 redirects, and never runs scripts or sends cookies.
-        </p>
-
-        <h2>Who made it</h2>
-        <p>
-          LinkEye is a free, open source project by Vinit Rami, who studies cyber security in London. The code is on
-          <a href="https://github.com/vinitrami-Soc/LinkEye">GitHub</a>. To report a problem or a security issue,
-          email <a href="mailto:ramivinit@gmail.com">ramivinit@gmail.com</a>.
-        </p>
+    <header class="site-head site-head--simple band"><div class="wrap head-bar">
+      <a class="brand" href="/"><i aria-hidden="true"></i>LinkEye</a>
+      <nav class="nav__links" aria-label="Main"><a href="/about/" aria-current="page">About</a><a href="/privacy/">Privacy</a></nav>
+    </div></header>
+    <main id="main" class="band page"><div class="wrap prose">
+      <h1>About LinkEye</h1>
+      <p>LinkEye checks where a link really goes. You paste a link, a text message or a QR code, and it follows the link one stop at a time, so you can see every stop before you decide to open anything.</p>
+      <h2>How it decides</h2>
+      <p>LinkEye looks at every stop for the signs scams leave behind, and lists the biggest reasons first.</p>
+      <ul>
+        <li><strong>Likely scam</strong> when there is a strong sign: a bank or delivery company’s name on someone else’s website, look-alike letters, a website registered in the last 30 days, a bare number instead of a name, an address built to fool you such as <code>https://google.com@another-site.example</code>, or a link that points into a private network.</li>
+        <li><strong>Be careful</strong> when there are only smaller signs: a link shortener, a website a few months old, letters from another alphabet, a page that isn’t encrypted, a cheap ending common in scam texts, or a website that didn’t answer.</li>
+        <li><strong>Looks safe</strong> when there are none. That means no red flags found, not a promise.</li>
+      </ul>
+      <h2>What it can’t tell you</h2>
+      <p>A link with no red flags is not proven safe. A brand-new scam site can look clean for a while, and a real site can be hacked. LinkEye follows web redirects but not ones made by a page’s own scripts. If a message worries you, skip the link and go to the company’s own app or website.</p>
+      <h2>If you saw LinkEyeBot in your logs</h2>
+      <p>LinkEye’s server calls itself <code>LinkEyeBot/1.0 (+https://linkeye.vinitrami.co.in/about/)</code>. If you see it, someone asked LinkEye to check a link to your site. It sends a HEAD request, or a GET if HEAD is refused, reads only the response headers and never the page, follows up to 10 redirects, and never runs scripts or sends cookies.</p>
+      <h2>Who made it</h2>
+      <p>LinkEye is a free, open source project by Vinit Rami. The code is on <a href="https://github.com/vinitrami-Soc/LinkEye">GitHub</a>. To report a problem or a security issue, email <a href="mailto:ramivinit@gmail.com">ramivinit@gmail.com</a>.</p>
+    </div></main>
+    <footer class="band site-foot"><div class="wrap">
+      <p class="giant" aria-hidden="true">LinkEye</p>
+      <div class="foot-grid">
+        <p class="foot-lead">See where a link goes before you tap it. A free second opinion on links, scam texts and QR codes.</p>
+        <nav aria-label="Footer"><h2 class="foot-h">Site</h2><ul><li><a href="/#check">Check a link</a></li><li><a href="/#how">How it works</a></li><li><a href="/#verdicts">What the verdicts mean</a></li><li><a href="/about/">About LinkEye</a></li></ul></nav>
+        <div><h2 class="foot-h">Trust</h2><ul><li><a href="/privacy/">Privacy notice</a></li><li><a href="https://github.com/vinitrami-Soc/LinkEye">Source code on GitHub</a></li><li>Open source, MIT licence</li></ul></div>
+        <div><h2 class="foot-h">Contact</h2><ul><li><a href="mailto:ramivinit@gmail.com">ramivinit@gmail.com</a></li><li>Made by Vinit Rami</li></ul></div>
       </div>
-    </main>
-
-    <footer class="foot">
-      <div class="wrap foot__inner">
-        <p>No red flags found is not the same as safe.</p>
-        <p class="foot__links">
-          <a href="/about/">About</a>
-          <a href="/privacy/">Privacy</a>
-          <a href="https://github.com/vinitrami-Soc/LinkEye">Source on GitHub</a>
-        </p>
-        <p>By Vinit Rami, London. MIT licence.</p>
-      </div>
-    </footer>
+      <p class="foot-small">LinkEye gives a second opinion, not a guarantee.</p>
+    </div></footer>
   </body>
 </html>

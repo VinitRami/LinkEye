@@ -1,9 +1,13 @@
-import { FIELD } from './copy';
-import { flagIcon, verdictMark } from './icons';
-import { inspect } from './engine';
-import { EXAMPLES } from './fixtures';
-import type { Level, Source, View } from './model';
-import { describe, draw } from './render';
+// LinkEye page: wires the Kinetic Type design to POST /api/inspect.
+import { splitAddress } from './address';
+import { inspect } from './api';
+import { h } from './dom';
+import { initGiant, initHeader, initHeadline, initMagnet, initMarquee, reduce, setLabel } from './kinetic';
+import { initLoupe } from './loupe';
+import type { InspectResponse } from './model';
+import { readQr } from './qr';
+import { LABEL, type NoticeKind, playRoute, render, renderOthers, showNotice, spin } from './result';
+import { SAMPLE, SAMPLE_TEXT } from './sample';
 
 function must<T extends Element>(selector: string): T {
   const el = document.querySelector<T>(selector);
@@ -11,259 +15,212 @@ function must<T extends Element>(selector: string): T {
   return el;
 }
 
+const form = must<HTMLFormElement>('#check');
 const input = must<HTMLTextAreaElement>('#input');
-const help = must<HTMLElement>('#input-help');
-const submit = must<HTMLButtonElement>('#submit');
-const qrInput = must<HTMLInputElement>('#qr');
-const viewEl = must<HTMLElement>('#view');
-const title = must<HTMLElement>('#results-title');
-const note = must<HTMLElement>('#results-note');
-const status = must<HTMLElement>('#status');
+const help = must<HTMLElement>('#help');
+const go = must<HTMLButtonElement>('#go');
+const goLabel = must<HTMLElement>('#go-label');
+const section = must<HTMLElement>('#result');
+const progress = must<HTMLElement>('#progress');
+const title = must<HTMLElement>('#result-label');
+const note = must<HTMLElement>('#result-note');
+const tunnel = must<HTMLElement>('#tunnel');
+const capDomain = must<HTMLElement>('#cap-domain');
+const cap = must<HTMLElement>('#cap');
 const banner = must<HTMLElement>('#banner');
-const tabsBar = must<HTMLElement>('.t-tabs');
-const pill = must<HTMLElement>('.t-tabs-pill');
-const tabs = [...tabsBar.querySelectorAll<HTMLButtonElement>('.t-tab')];
+const helpText = help.textContent ?? '';
 
-const helpDefault = help.textContent ?? '';
-const noteDefault = note.textContent ?? '';
-const DEFAULT_EXAMPLE = 'likely-scam';
-let lastText = '';
-let busy = false;
+initHeader();
+initHeadline();
+initMarquee();
+initGiant();
+for (const r of document.querySelectorAll('.roll')) setLabel(r, r.textContent ?? '');
+const loupe = initLoupe();
+const release = initMagnet(must('#go-row'), go);
 
-const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
-const cssMs = (name: string, fallback: number) => {
-  const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
-  return Number.isFinite(v) ? v : fallback;
-};
-
-function show(view: View, focus: boolean): void {
-  draw(viewEl, view);
-  status.textContent = describe(view);
-  // Panel reveal (transitions.dev 07): the panel is drawn closed, then opened on the next frame.
-  const slide = viewEl.querySelector<HTMLElement>('.t-panel-slide');
-  if (slide) requestAnimationFrame(() => requestAnimationFrame(() => slide.setAttribute('data-open', 'true')));
-  if (focus && view.kind !== 'empty' && view.kind !== 'checking') {
-    viewEl.querySelector<HTMLElement>('[data-focus]')?.focus();
-  }
-}
-
-// ---------- The result panel: an example until a real check runs ----------
-
-function setLive(view: View): void {
-  title.textContent = view.kind === 'checking' ? 'Checking your link' : 'Your result';
-  note.textContent = '';
-  tabsBar.setAttribute('data-live', '');
-  for (const tab of tabs) tab.setAttribute('aria-pressed', 'false');
-}
-
-// Tabs sliding (transitions.dev 16): JS writes the active tab's position onto the pill, CSS tweens it.
-function movePill(tab: HTMLElement, animate: boolean): void {
-  if (!animate) {
-    const prev = pill.style.transition;
-    pill.style.transition = 'none';
-    pill.style.transform = `translateX(${tab.offsetLeft}px)`;
-    pill.style.width = `${tab.offsetWidth}px`;
-    void pill.offsetWidth;
-    pill.style.transition = prev;
-  } else {
-    pill.style.transform = `translateX(${tab.offsetLeft}px)`;
-    pill.style.width = `${tab.offsetWidth}px`;
-  }
-}
-const activeTab = () => tabs.find((t) => t.getAttribute('aria-pressed') === 'true');
-
-function showExample(name: string, animate: boolean): void {
-  const example = EXAMPLES[name];
-  const tab = tabs.find((t) => t.dataset.example === name);
-  if (!example || !tab) return;
-  for (const t of tabs) t.setAttribute('aria-pressed', String(t === tab));
-  tabsBar.removeAttribute('data-live');
-  title.textContent = 'Example';
-  note.textContent = noteDefault;
-  movePill(tab, animate);
-  show({ kind: 'results', source: 'example', links: [example] }, false);
-}
-
-for (const tab of tabs) {
-  tab.addEventListener('click', () => {
-    const name = tab.dataset.example ?? DEFAULT_EXAMPLE;
-    try {
-      history.replaceState(null, '', `#example=${name}`);
-    } catch {
-      // a sandboxed frame can refuse history changes; the example still shows
+// ---------- The example, until a real check runs ----------
+render(SAMPLE);
+requestAnimationFrame(() =>
+  requestAnimationFrame(() => {
+    section.classList.add('is-in');
+    spin();
+  }),
+);
+let seen = false;
+new IntersectionObserver(
+  ([entry]) => {
+    if (entry?.isIntersecting && !seen) {
+      seen = true;
+      void playRoute();
     }
-    showExample(name, true);
-  });
-}
-window.addEventListener('resize', () => {
-  const tab = activeTab();
-  if (tab) movePill(tab, false);
-});
-window.addEventListener('hashchange', () => applyHash(true));
-
-function applyHash(animate: boolean): void {
-  const name = /^#example=([a-z-]+)$/.exec(location.hash)?.[1];
-  showExample(name && EXAMPLES[name] ? name : DEFAULT_EXAMPLE, animate);
-}
+  },
+  { threshold: 0.6 },
+).observe(tunnel);
+must('#replay').addEventListener('click', () => void playRoute());
 
 // ---------- The form ----------
+const LINKS = /https?:\/\/\S+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)+\/\S*/gi;
 
-function setFieldError(message: string | null): void {
-  help.replaceChildren();
-  if (message) {
-    help.setAttribute('data-state', 'error');
-    help.append(flagIcon('danger'), message);
-    input.setAttribute('aria-invalid', 'true');
-  } else {
-    help.removeAttribute('data-state');
-    help.textContent = helpDefault;
-    input.removeAttribute('aria-invalid');
-    input.classList.remove('is-error');
-  }
-}
-
-// Error state shake (transitions.dev 12). The message stays until the person edits the box.
-function shake(): void {
-  input.classList.add('is-error');
-  input.classList.remove('is-shaking');
+function fieldError(message: string): void {
+  help.textContent = message;
+  help.className = 'help is-error';
+  input.setAttribute('aria-invalid', 'true');
+  input.classList.remove('shake');
   void input.offsetWidth;
-  input.classList.add('is-shaking');
-  const total = cssMs('--shake-dur-a', 80) * 2 + cssMs('--shake-dur-b', 60) * 2;
-  setTimeout(() => input.classList.remove('is-shaking'), total + 20);
+  input.classList.add('shake');
+  input.focus();
 }
 
-function setBusy(on: boolean): void {
-  busy = on;
-  submit.setAttribute('aria-disabled', String(on));
-  submit.textContent = on ? 'Checking…' : 'Check';
-}
+input.addEventListener('input', () => {
+  input.removeAttribute('aria-invalid');
+  const n = (input.value.match(LINKS) ?? []).length;
+  help.className = n ? 'help is-found' : 'help';
+  help.textContent = n ? (n === 1 ? 'Found 1 link in your text.' : `Found ${n} links in your text.`) : helpText;
+});
 
-async function run(text: string, _source: Source): Promise<void> {
-  if (busy) return;
-  lastText = text;
-  setBusy(true);
-  if (!navigator.onLine) {
-    const view: View = { kind: 'error', code: 'offline' };
-    setLive(view);
-    show(view, true);
-    setBusy(false);
+must('#sample').addEventListener('click', () => {
+  input.value = SAMPLE_TEXT;
+  input.dispatchEvent(new Event('input'));
+  input.focus();
+});
+
+must<HTMLInputElement>('#qr').addEventListener('change', async (event) => {
+  const picker = event.target as HTMLInputElement;
+  const file = picker.files?.[0];
+  picker.value = '';
+  if (!file) return;
+  help.className = 'help';
+  help.textContent = 'Reading the QR code on your phone…';
+  let text: string | null = null;
+  try {
+    text = await readQr(file);
+  } catch {
+    text = null;
+  }
+  if (!text) {
+    fieldError('We couldn’t find a QR code in that picture. Try a sharper, closer photo.');
     return;
   }
-  const checking: View = { kind: 'checking', hop: 1, host: 'your link' };
-  setLive(checking);
-  show(checking, false);
-  await wait(600); // a spinner that flashes for 80 ms feels broken, so it stays at least this long
-  const result = await inspect(text);
-  setLive(result);
-  show(result, true);
-  setBusy(false);
-}
+  input.value = text;
+  help.className = 'help is-found';
+  help.textContent = 'Read from your QR code. The picture never left your phone.';
+  void run(text);
+});
 
-must<HTMLFormElement>('#check').addEventListener('submit', (event) => {
+form.addEventListener('submit', (event) => {
   event.preventDefault();
   const text = input.value.trim();
   if (!text) {
-    setFieldError(FIELD.empty);
-    shake();
-    input.focus();
+    fieldError('Nothing to check yet. Paste a link or the whole message first.');
     return;
   }
-  setFieldError(null);
-  void run(text, 'text');
+  void run(text);
 });
 
-input.addEventListener('input', () => {
-  if (input.hasAttribute('aria-invalid')) setFieldError(null);
-});
+// ---------- Checking ----------
+let busy = false;
+let lastText = '';
+let current: InspectResponse | null = null;
 
-qrInput.addEventListener('change', () => {
-  // shortcut: QR decoding arrives in Phase 2 (a maintained in-browser decoder). Say so, don't guess.
-  if (qrInput.files?.length) {
-    const view: View = { kind: 'error', code: 'preview' };
-    setLive(view);
-    show(view, true);
+function setBusy(on: boolean): void {
+  busy = on;
+  if (on) {
+    go.setAttribute('aria-disabled', 'true');
+    release();
+  } else {
+    go.removeAttribute('aria-disabled');
   }
-  qrInput.value = '';
-});
-
-// ---------- Copy link and Try again: one listener for every result the page draws ----------
-
-document.addEventListener('click', (event) => {
-  const target = event.target;
-  if (!(target instanceof Element)) return;
-  const copy = target.closest<HTMLButtonElement>('[data-copy]');
-  if (copy) {
-    void copyLink(copy);
-    return;
-  }
-  if (target.closest('[data-action="retry"]')) {
-    if (lastText) void run(lastText, 'text');
-    else input.focus();
-  }
-});
-
-// Text states swap (transitions.dev 04): old label leaves upward, new one rises in.
-function swapText(el: Element, next: string): void {
-  el.classList.add('is-exit');
-  setTimeout(() => {
-    el.textContent = next;
-    el.classList.remove('is-exit');
-    el.classList.add('is-enter-start');
-    void (el as HTMLElement).offsetHeight;
-    el.classList.remove('is-enter-start');
-  }, cssMs('--text-swap-dur', 150));
+  setLabel(goLabel, on ? 'Checking…' : 'Check link');
 }
 
-async function copyLink(button: HTMLButtonElement): Promise<void> {
-  const label = button.querySelector('.btn__label');
-  let message = 'Link copied.';
-  let text = 'Copied';
+async function run(text: string): Promise<void> {
+  if (busy) return;
+  lastText = text;
+  setBusy(true);
+  seen = true;
+  showNotice(null);
+  title.textContent = 'Checking your link';
+  note.textContent = '';
+  progress.textContent = 'Following the link, one stop at a time…';
+  section.classList.remove('is-in');
+  section.classList.add('scanning');
+  tunnel.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+
+  const outcome = await inspect(text);
+  section.classList.remove('scanning');
+  if (!outcome.ok) {
+    setBusy(false);
+    if (outcome.error === 'no-link') {
+      title.textContent = current ? 'Your result' : 'Example result';
+      progress.textContent = '';
+      section.classList.add('is-in');
+      fieldError('We couldn’t find a link in that text. Paste the whole link, or the message it came in.');
+      return;
+    }
+    if (outcome.error === 'invalid' || outcome.error === 'too-large' || outcome.error === 'type') {
+      title.textContent = current ? 'Your result' : 'Example result';
+      progress.textContent = '';
+      section.classList.add('is-in');
+      fieldError('That text couldn’t be read. Paste just the message, up to 2,000 characters.');
+      return;
+    }
+    const kind: NoticeKind = outcome.error === 'rate' || outcome.error === 'offline' || outcome.error === 'timeout' ? outcome.error : 'server';
+    title.textContent = 'Your result';
+    showNotice(kind);
+    progress.textContent = must('#notice-title').textContent ?? '';
+    must<HTMLElement>('#notice-retry').focus();
+    return;
+  }
+  current = outcome.data;
+  await show(0);
+  setBusy(false);
+}
+
+async function show(index: number): Promise<void> {
+  if (!current) return;
+  const result = current.results[index];
+  if (!result) return;
+  section.classList.remove('is-in');
+  render(result);
+  renderOthers(current.results, index, current.more, (i) => void show(i));
+  title.textContent = 'Your result';
+  note.textContent = 'Checked just now. Nothing you pasted was stored.';
+  const parts = splitAddress(result.finalUrl, result.domain);
+  loupe?.show(parts);
+  cap.replaceChildren('Your link’s address, too small to read. Under the magnifier the real website shows up: ', capDomain, '.');
+  capDomain.textContent = parts.reg;
+  await playRoute((i, total) => {
+    progress.textContent = `Stop ${i + 1} of ${total}: ${result.hops[i]?.host ?? ''}`;
+  });
+  void section.offsetWidth;
+  section.classList.add('is-in');
+  spin();
+  progress.replaceChildren(`${LABEL[result.level]}. The real website is `, h('span', { class: 'nw' }, parts.reg), '.');
+  loupe?.glideToReal(1400);
+}
+
+must('#notice-retry').addEventListener('click', () => {
+  if (lastText) void run(lastText);
+  else input.focus();
+});
+
+// ---------- Copy link ----------
+const copy = must<HTMLButtonElement>('#copy');
+const copyLabel = must<HTMLElement>('#copy-label');
+copy.addEventListener('click', async () => {
   try {
-    await navigator.clipboard.writeText(button.dataset.copy ?? '');
-    button.setAttribute('data-state', 'copied');
+    await navigator.clipboard.writeText(copy.dataset.copy ?? '');
+    setLabel(copyLabel, 'Copied');
   } catch {
-    message = 'Couldn’t copy the link. Select it and copy it by hand.';
-    text = 'Couldn’t copy';
-    button.setAttribute('data-state', 'failed');
+    setLabel(copyLabel, 'Select and copy by hand');
   }
-  if (label) swapText(label, text);
-  status.textContent = message;
-  setTimeout(() => {
-    button.removeAttribute('data-state');
-    if (label) swapText(label, 'Copy link');
-  }, 2500);
-}
+  window.setTimeout(() => setLabel(copyLabel, 'Copy link'), 2200);
+});
 
-// ---------- Page furniture ----------
-
-for (const el of document.querySelectorAll<HTMLElement>('[data-mark]')) {
-  const level = el.dataset.mark as Level | undefined;
-  if (level === 'safe' || level === 'careful' || level === 'scam') el.replaceChildren(verdictMark(level));
-}
-
+// ---------- Offline banner ----------
 const syncOnline = () => {
   banner.hidden = navigator.onLine;
 };
-window.addEventListener('online', syncOnline);
-window.addEventListener('offline', syncOnline);
+addEventListener('online', syncOnline);
+addEventListener('offline', syncOnline);
 syncOnline();
-
-applyHash(false);
-
-// Only in `vite build --mode demo`. Dropped from the production build.
-if (import.meta.env.MODE === 'demo') {
-  const state = new URLSearchParams(location.search).get('demo');
-  if (state) {
-    const { demoState } = await import('./demo');
-    const demo = demoState(state);
-    if (demo) {
-      if (demo.text) input.value = demo.text;
-      if (demo.field) setFieldError(demo.field);
-      if (demo.offline) banner.hidden = false;
-      if (demo.view.kind !== 'empty') {
-        setLive(demo.view);
-        show(demo.view, false);
-      }
-    }
-  }
-}

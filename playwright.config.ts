@@ -6,7 +6,7 @@ export default defineConfig({
   reporter: [['list']],
   use: { baseURL: 'http://localhost:4173', trace: 'off' },
   webServer: {
-    command: 'npm run build:demo && npm run preview:demo',
+    command: 'npm run build && npm run preview',
     url: 'http://localhost:4173',
     reuseExistingServer: true,
     timeout: 120_000,

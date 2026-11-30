@@ -75,7 +75,7 @@ The shapes are the ones in `src/model.ts`, shared by the server and the page:
   address (rules in `docs/THREAT-MODEL.md`).
 - Request: `HEAD` first; if the server answers `405` or `501`, one `GET` whose body is never read (the
   socket closes once the headers arrive). No cookies, no `Referer`, an honest user agent:
-  `LinkEyeBot/1.0 (+https://linkeye.vinitrami.co.in/#how)`.
+  `LinkEyeBot/1.0 (+https://linkeye.vinitrami.co.in/about/)`.
 - Redirect codes 301, 302, 303, 307, 308 with a `Location` are followed; the location is resolved against
   the current URL and checked again from scratch.
 - Limits: 10 hops, 4 s per hop, 8 s for the whole request (all links in parallel), response headers at

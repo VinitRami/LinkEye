@@ -1,116 +1,52 @@
-/* Hallmark · genre: editorial · macrostructure: Workbench · nav: N1a (two real destinations) · footer: Ft2 inline
- * theme: custom · vibe: "optician's chart, calm, plain-spoken, precise"
- * paper: oklch(97.5% 0.007 230) · accent: oklch(46% 0.09 228)
- * display + body: Atkinson Hyperlegible Next (800 / 400) · mono: Atkinson Hyperlegible Mono
- * axes: light / humanist-sans / cool · one family on purpose: the face built to keep lookalike letters apart · enrichment: none (hand-built SVG lens mark) · studied: no · context: inferred
- *
- * Every colour and font in the site comes from this file. scripts/check-contrast.mjs reads it and
- * fails when a text or UI pair drops below WCAG AA. Change a colour here, then run `npm run contrast`.
- */
+/* LinkEye tokens: the Kinetic Type final design (owner sign-off 2026-11-30, docs/DESIGN.md).
+   Every colour, shadow tint and font in the site comes from this file; nothing else writes a raw colour or
+   a font name. `npm run contrast` checks the text pairs and the sRGB gamut of every --color-* token. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  /* Colour, light. Neutrals lean toward the accent hue (cool) so nothing is a flat grey. */
-  --color-paper: oklch(97.5% 0.007 230);
-  --color-paper-2: oklch(95% 0.01 230);
-  --color-paper-3: oklch(91.5% 0.012 232);
-  --color-rule: oklch(87% 0.012 235);
-  --color-edge: oklch(56% 0.022 240);
-  --color-muted: oklch(46% 0.02 240);
-  --color-ink-2: oklch(34% 0.025 245);
-  --color-ink: oklch(21% 0.025 245);
-  --color-accent: oklch(46% 0.09 228);
-  --color-accent-hover: oklch(40% 0.078 228);
-  --color-accent-ink: oklch(98% 0.006 230);
-  --color-focus: oklch(50% 0.095 228);
+  /* Palette (hex in comments is the prototype's value) */
+  --color-blue: oklch(49.16% 0.2863 267.26); /* #2433ff electric blue field */
+  --color-blue-deep: oklch(35% 0.2159 266.15); /* #0d17a8 extrusion */
+  --color-blue-dark: oklch(40.53% 0.243 266.7); /* #1622c9 loupe strip */
+  --color-white: oklch(100% 0 0); /* #ffffff */
+  --color-black: oklch(15.15% 0.0085 285.34); /* #0b0b0f ink */
+  --color-yellow: oklch(90.93% 0.1647 97.63); /* #ffe14a highlighter */
+  --color-yellow-deep: oklch(73.91% 0.1517 94.77); /* #c9a800 extrusion on yellow */
+  --color-red: oklch(53.76% 0.2002 29.07); /* #c8231a likely scam */
+  --color-red-deep: oklch(34.8% 0.1289 28.96); /* #6e0f0a extrusion on red */
+  --color-grey: oklch(45.55% 0.0146 280.75); /* #55565f secondary text */
+  --color-sub: oklch(49.4% 0.0254 282.59); /* #5f6070 muted part of an address */
+  --color-tint: oklch(96.69% 0.016 282.28); /* #f2f3ff field and card tint */
+  --color-line-dark: oklch(28.88% 0.0163 285.33); /* #2a2a33 rules on black */
+  --color-mute-dark: oklch(79.12% 0.0141 281.5); /* #b9bac4 secondary text on black */
+  --color-mute-dark-2: oklch(88.04% 0.0096 279.67); /* #d6d7de body text on black */
+  --color-stroke-dark: oklch(29.24% 0.0144 285.47); /* #2b2b33 magnifier handle light */
+  --color-green: oklch(76.46% 0.17 154.08); /* #3fd17f looks safe, shape */
+  --color-green-ink: oklch(46.36% 0.1196 151.24); /* #0b6b34 looks safe, text */
+  --color-amber: oklch(81.31% 0.165 75.04); /* #ffb020 be careful, shape */
+  --color-amber-ink: oklch(49.4% 0.1093 66.91); /* #8a5300 be careful, text */
+  --color-scam-wash: oklch(96.86% 0.0154 27.28); /* #fff1ef */
 
-  /* Verdict tones. Each pairs an ink (text, icon, border) with a wash (surface). */
-  --color-safe-ink: oklch(40% 0.1 155);
-  --color-safe-wash: oklch(95% 0.035 155);
-  --color-careful-ink: oklch(42% 0.09 70);
-  --color-careful-wash: oklch(95.5% 0.05 88);
-  --color-scam-ink: oklch(43% 0.17 25);
-  --color-scam-wash: oklch(95% 0.024 25);
+  /* Translucent layers, all from the palette above */
+  --shade-ink-35: oklch(15% 0.06 268 / 0.35);
+  --shade-ink-40: oklch(15% 0.06 268 / 0.4);
+  --shade-ink-60: oklch(15% 0.06 268 / 0.6);
+  --shade-black-30: oklch(15.15% 0.0085 285.34 / 0.3);
+  --shade-black-92: oklch(15.15% 0.0085 285.34 / 0.92);
+  --shade-white-25: oklch(100% 0 0 / 0.25);
+  --shade-white-35: oklch(100% 0 0 / 0.35);
+  --shade-white-55: oklch(100% 0 0 / 0.55);
+  --shade-white-60: oklch(100% 0 0 / 0.6);
+  --shade-white-78: oklch(100% 0 0 / 0.78);
+  --shade-red-18: oklch(60% 0.2 25 / 0.18);
+  --shade-blue-14: oklch(65% 0.15 250 / 0.14);
+  --shade-red-25: oklch(34.8% 0.1289 28.96 / 0.25);
 
   /* Type */
-  --font-display: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-body: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Archivo Variable', system-ui, sans-serif;
   --font-mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace;
-  --text-sm: 0.875rem;
-  --text-base: 1.0625rem;
-  --text-md: 1.3281rem;
-  --text-xl: 1.6602rem;
-  --text-display: clamp(2.125rem, 6.2vw + 0.5rem, 3.5rem);
-
-  /* Space, 4pt base */
-  --space-3xs: 0.125rem;
-  --space-2xs: 0.25rem;
-  --space-xs: 0.5rem;
-  --space-sm: 0.75rem;
-  --space-md: 1rem;
-  --space-lg: 1.5rem;
-  --space-xl: 2.5rem;
-  --space-2xl: 4rem;
-  --page-gutter: clamp(1rem, 4vw, 2rem);
-  --page-max: 72rem;
-
-  /* Motion recipes adapted from transitions.dev (free tier; see docs/DECISIONS.md D-004).
-     Colours and easing point at the tokens above instead of the snippets' own values. */
-  --tabs-dur: 250ms;
-  --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --tabs-text-muted: var(--color-ink-2);
-  --tabs-text-active: var(--color-ink);
-  --tabs-bar-bg: var(--color-paper-3);
-  --tabs-pill-bg: var(--color-paper);
-  --text-swap-dur: 150ms;
-  --text-swap-translate-y: 4px;
-  --text-swap-blur: 2px;
-  --text-swap-ease: var(--ease-in-out);
-  --panel-open-dur: 400ms;
-  --panel-close-dur: 350ms;
-  --panel-translate-y: 12px;
-  --panel-blur: 2px;
-  --panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --shake-distance: 6px;
-  --shake-overshoot: 4px;
-  --shake-dur-a: 80ms;
-  --shake-dur-b: 60ms;
-  --shake-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --revert-dur: 280ms;
-
-  /* Shape */
-  --radius-s: 6px;
-  --radius-m: 10px;
 
   /* Motion */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms;
-  --dur-short: 220ms;
-  --dur-long: 420ms;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-paper: oklch(17% 0.015 245);
-    --color-paper-2: oklch(20.5% 0.018 245);
-    --color-paper-3: oklch(25% 0.02 245);
-    --color-rule: oklch(30% 0.018 245);
-    --color-edge: oklch(60% 0.025 240);
-    --color-muted: oklch(72% 0.02 240);
-    --color-ink-2: oklch(84% 0.015 235);
-    --color-ink: oklch(95% 0.008 230);
-    --color-accent: oklch(76% 0.095 228);
-    --color-accent-hover: oklch(82% 0.095 228);
-    --color-accent-ink: oklch(18% 0.02 245);
-    --color-focus: oklch(80% 0.12 228);
-
-    --color-safe-ink: oklch(80% 0.11 155);
-    --color-safe-wash: oklch(25% 0.045 155);
-    --color-careful-ink: oklch(82% 0.11 85);
-    --color-careful-wash: oklch(27% 0.05 80);
-    --color-scam-ink: oklch(80% 0.11 25);
-    --color-scam-wash: oklch(26% 0.06 25);
-  }
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
