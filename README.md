@@ -42,7 +42,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/readme/result.png" width="100%" alt="A result. The route tunnel shows the last stop: the label royalmail.com tipped over as an outline, and the real website, secure-login.example, on a yellow highlighter, with a red Likely scam stamp. Below, the verdict Likely scam in giant red letters, the summary This link pretends to be Royal Mail, and three counters: 3 stops before the page, 2 days since the website was registered, 2 red flags. The hosts in this picture are made-up .example addresses.">
+  <img src="docs/readme/result.png" width="100%" alt="A result. The route tunnel shows the last stop: the label royalmail.com tipped over as an outline, and the real website, secure-login.example, on a yellow highlighter, with a red Likely scam stamp. Below, the verdict Likely scam in giant red letters, the summary This link pretends to be Royal Mail, and three counters: 3 stops before the page, 2 days since the website was registered, 1 red flag. The hosts in this picture are made-up .example addresses.">
 </p>
 
 <br>

@@ -1,10 +1,11 @@
 // Run after `npm run build`. Serves dist/ with `vite preview`, answers POST /api/inspect with an example
-// result (reserved .example hosts only), and saves the share image and the README pictures:
-// public/og.png (1200 x 630), docs/readme/hero.png, docs/readme/result.png, docs/readme/phone.png.
+// result built by LinkEye's real verdict code (reserved .example hosts only), and saves the share image
+// and the README pictures: public/og.png (1200 x 630), docs/readme/hero.png, result.png and phone.png.
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
+import { createServer } from 'vite';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const at = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
@@ -20,30 +21,17 @@ for (let i = 0; ; i++) {
   await new Promise((r) => setTimeout(r, 500));
 }
 
-const hop = (n, host, domain, kind, status) => ({ n, host, domain, kind, status, note: '', flags: [] });
-const example = {
-  results: [
-    {
-      level: 'scam',
-      summary: 'This link pretends to be Royal Mail. It ends up on secure-login.example.',
-      reasons: [
-        { severity: 'danger', text: 'The address puts Royal Mail’s real address in front of a different website, secure-login.example. Scammers do this to fool a quick glance.' },
-        { severity: 'danger', text: 'The website was registered 2 days ago. Scam websites are usually brand new.' },
-        { severity: 'warn', text: 'A link shortener hid where the link was going.' },
-      ],
-      hops: [
-        hop(1, 'bit.ly', 'bit.ly', 'shortener', 301),
-        hop(2, 'go.parcel-track.example', 'parcel-track.example', 'redirect', 302),
-        hop(3, 'royalmail.com.secure-login.example', 'secure-login.example', 'final', 200),
-      ],
-      finalUrl: 'https://royalmail.com.secure-login.example/pay/redelivery?ref=RM48213',
-      domain: 'secure-login.example',
-      ageDays: 2,
-      stopped: null,
-    },
-  ],
-  more: 0,
-};
+// The example comes from LinkEye's own verdict code, so the pictures show exactly what the site would say.
+const vite = await createServer({ root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false } });
+const { buildResult } = await vite.ssrLoadModule('/server/verdict.ts');
+await vite.close();
+const stop = (href, status) => ({ url: new URL(href), status });
+const hops = [
+  stop('https://bit.ly/rm48213', 301),
+  stop('https://go.parcel-track.example/r/48213', 302),
+  stop('https://royalmail.com.secure-login.example/pay/redelivery?ref=RM48213', 200),
+];
+const example = { results: [buildResult(new URL('https://bit.ly/rm48213'), { hops, stopped: null }, 2)], more: 0 };
 
 const browser = await chromium.launch();
 async function open(viewport, deviceScaleFactor) {
