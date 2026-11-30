@@ -112,9 +112,29 @@ tested. Real-engine run here: a metadata address is blocked as Likely scam, an u
 unreachable site come back as Be careful, text without a link gets the field error. A clickable test
 preview (sample answers made by the real verdict code, no server) was published for the owner.
 
+## 2026-11-30: No samples, and checking the verdicts against real websites
+
+The owner asked to remove the sample and to make sure every link gets correct, fact-checked details.
+
+- Sample result and sample button removed; the result appears only after a real check.
+- A probe of the engine on real hosts found wrong verdicts: Microsoft's real sign-in
+  (`login.microsoftonline.com`), `royalmailgroup.com`, `amazon-adsystem.com` and `apple-cloudkit.com`
+  came out as Likely scam; `revolt.tv`, `cloud.com` and `floyds.com` as look-alikes; and a site on
+  `pages.dev` showed the platform's age as its own.
+- Fixed: brands now list their real domains; Likely scam needs proof of a trick or two strong signs
+  together; the one-letter rule only covers brand names of 7 letters or more; sites on hosting platforms
+  get "age can't be checked" instead of a wrong age; a HEAD answered with an error is asked again with GET.
+- New `tests/unit/corpus.test.ts`: 32 real UK websites that must look safe, 11 scam patterns that must be
+  likely scams, 4 in-between cases.
+
+Evidence: 196 unit tests pass (SSRF suite included); 50 Playwright tests pass; the race test was
+re-checked by removing its fix (fails) and restoring it (passes).
+
+Still not verified: real links on the live internet (this container has no DNS). That is the first thing
+to run on the preview deploy.
+
 Next:
-- Owner: try the test preview; say yes to the first preview and production deploy, and do the Vercel and
-  DNS steps.
+- Owner: say yes to the first preview deploy and do the Vercel and DNS steps; then run the real-link check.
 - Owner: look at the screenshots and the PR. Compare with the portfolio and PhishHawk, which the build
   container could not load.
 - Phase 0 step 2: research current state (Vercel Hobby limits, Node LTS, OWASP SSRF, UTS #39, RDAP,

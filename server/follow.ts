@@ -59,7 +59,8 @@ export async function follow(start: URL, opts: FollowOptions): Promise<FollowRes
     let answer: HopAnswer;
     try {
       answer = await opts.fetcher(url, 'HEAD', hopSignal);
-      if (answer.status === 405 || answer.status === 501) answer = await opts.fetcher(url, 'GET', hopSignal);
+      // Many sites refuse or mishandle HEAD from bots; one GET (body never read) gives the real answer.
+      if (answer.status >= 400) answer = await opts.fetcher(url, 'GET', hopSignal);
     } catch (err) {
       hops.push({ url, status: null });
       return { hops, stopped: classify(err, hopSignal) };

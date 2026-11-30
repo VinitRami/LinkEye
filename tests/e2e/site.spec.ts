@@ -78,8 +78,9 @@ async function mockApi(page: Page, name: string, seen?: unknown[]): Promise<void
   });
 }
 
-async function check(page: Page, name: string): Promise<void> {
+async function check(page: Page, name: string, open = false): Promise<void> {
   await mockApi(page, name);
+  if (open) await page.goto('/');
   await page.locator('#input').fill('Your parcel: https://bit.ly/x');
   await page.locator('#go').click();
   if (name === 'rate' || name === 'server') await expect(page.locator('#notice')).toBeVisible();
@@ -91,7 +92,7 @@ async function settle(page: Page): Promise<void> {
   await page.waitForTimeout(300);
 }
 
-const states = ['example', 'scam', 'safe', 'careful', 'multi', 'rate', 'server'];
+const states = ['start', 'scam', 'safe', 'careful', 'multi', 'rate', 'server'];
 for (const width of [320, 390, 768, 1440]) {
   test.describe(`${width}px`, () => {
     test.use({ viewport: { width, height: width < 500 ? 800 : 900 }, reducedMotion: 'reduce' });
@@ -100,7 +101,7 @@ for (const width of [320, 390, 768, 1440]) {
         const problems = watch(page);
         await page.goto('/');
         await settle(page);
-        if (state !== 'example') await check(page, state);
+        if (state !== 'start') await check(page, state);
         await settle(page);
         const layout = await page.evaluate(() => {
           const wrapped: string[] = [];
@@ -128,13 +129,11 @@ for (const width of [320, 390, 768, 1440]) {
 test.describe('behaviour', () => {
   test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 
-  test('the first visit shows a labelled example with the real website highlighted, and no Open anyway', async ({ page }) => {
+  test('the first visit shows no sample result and no sample button: only the checker', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('#result-label')).toHaveText('Example result');
-    await expect(page.getByRole('heading', { name: 'Serious: Likely scam' })).toBeVisible();
-    await expect(page.locator('#addr .reg')).toHaveText('secure-login.example');
-    await expect(page.locator('#addr .sub')).toHaveText('royalmail.com.');
-    await expect(page.locator('#open')).toBeHidden();
+    await expect(page.locator('#result')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Try a sample text' })).toHaveCount(0);
+    await expect(page.locator('#cap')).toContainText('A typical scam address');
     await expect(page.locator('#addr a, .train a, .tunnel a')).toHaveCount(0);
   });
 
@@ -168,10 +167,10 @@ test.describe('behaviour', () => {
 
   test('Copy link puts the final address on the clipboard', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.goto('/');
+    await check(page, 'scam', true);
     await page.getByRole('button', { name: 'Copy link' }).click();
     await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://royalmail.com.secure-login.example/pay/redelivery?ref=RM48213');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://evri.com.parcel-help.example/redeliver?id=88');
   });
 
   test('an empty submit explains itself and marks the field', async ({ page }) => {
@@ -320,19 +319,26 @@ test.describe('QR code', () => {
 test.describe('review fixes', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('a check that lands while the example route is playing still replays the real route, stop by stop', async ({ page }) => {
-    await mockApi(page, 'scam');
+  test('a check that lands while a route is still replaying gets its own route, stop by stop', async ({ page }) => {
+    let answer = 'safe';
+    await page.route('**/api/inspect', (route) => {
+      const mock = MOCKS[answer] as Mock;
+      return route.fulfill({ status: mock.status, contentType: 'application/json', body: JSON.stringify(mock.body) });
+    });
     await page.goto('/');
+    await page.locator('#input').fill('https://www.gov.uk/');
+    await page.locator('#go').click();
+    await expect(page.locator('#result')).toHaveClass(/is-in/, { timeout: 15_000 });
     await page.evaluate(() => {
       const w = window as unknown as { progressSeen: string[] };
       w.progressSeen = [];
       const el = document.querySelector('#progress');
       if (el) new MutationObserver(() => w.progressSeen.push(el.textContent ?? '')).observe(el, { childList: true, characterData: true, subtree: true });
     });
+    answer = 'scam';
     await page.locator('#replay').click();
     await page.locator('#input').fill('https://bit.ly/x');
     await page.locator('#go').click();
-    await expect(page.locator('#result')).toHaveClass(/is-in/, { timeout: 15_000 });
     await expect(page.locator('#progress')).toContainText('The real website is parcel-help.example', { timeout: 15_000 });
     const seen = await page.evaluate(() => (window as unknown as { progressSeen: string[] }).progressSeen);
     expect(seen).toContain('Stop 1 of 2: bit.ly');

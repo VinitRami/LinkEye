@@ -319,6 +319,13 @@ Evidence: 48 Playwright tests (7 states x 4 widths, plus behaviour, plain pages 
 under the production CSP; AccessLint finds 0 violations on the home page, About and Privacy; 22 contrast
 pairs pass.
 
+### No sample result (owner, 2026-11-30)
+
+The owner asked for the sample to go. The Royal Mail example result and the "Try a sample text" button are
+removed; the result section stays hidden until a real check. The hero magnifier stays as the design's
+picture, captioned "A typical scam address" (it is a made-up `.example` address), and shows the visitor's
+own link after a check.
+
 ## Looking different from the owner's other sites
 
 Aperture is dark, built around a camera, with red and blue accents. LinkEye is light, built around an

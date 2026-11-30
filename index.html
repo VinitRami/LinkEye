@@ -42,7 +42,7 @@
                 <span class="lock">Real website in view</span>
               </div>
               <div class="range-row"><label for="lens-pos">Move the magnifier</label><input id="lens-pos" type="range" min="0" max="1000" value="120" /></div>
-              <p class="cap" id="cap">A real scam address, too small to read. Under the magnifier the real website shows up: <b id="cap-domain">secure-login.example</b>.</p>
+              <p class="cap" id="cap">A typical scam address, too small to read. Under the magnifier the real website shows up: <b id="cap-domain">secure-login.example</b>.</p>
             </div>
             <form class="form" id="check" novalidate>
               <label class="field" for="input">Paste a link or the whole message</label>
@@ -51,7 +51,6 @@
               <div class="row" id="go-row">
                 <button class="btn btn--black" id="go" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="roll" id="go-label">Check link</span></button>
                 <input class="qr-input" id="qr" type="file" accept="image/*" /><label class="btn btn--line" for="qr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path d="M9 9h2v2H9zM13 13h2v2h-2z"/></svg>Scan QR code</label>
-                <button class="textlink" type="button" id="sample">Try a sample text</button>
               </div>
             </form>
           </div>
@@ -63,32 +62,24 @@
         <div class="mrow"><div class="track track--rev"><span>Verify your details</span><span>Missed delivery</span><span>Unusual sign-in</span><span>Your bill failed</span><span>Claim it today</span><span>Verify your details</span><span>Missed delivery</span><span>Unusual sign-in</span><span>Your bill failed</span><span>Claim it today</span></div></div>
       </div>
 
-      <section class="band result" id="result" aria-labelledby="result-label"><div class="wrap">
-        <div class="head"><h2 id="result-label">Example result</h2><p id="result-note">Sample data, not a live check.</p></div>
+      <section class="band result" id="result" aria-labelledby="result-label" hidden><div class="wrap">
+        <div class="head"><h2 id="result-label">Your result</h2><p id="result-note"></p></div>
         <p class="progress" id="progress" role="status" aria-live="polite"></p>
         <div id="result-body">
           <div class="tunnel-wrap">
             <div class="tunnel" id="tunnel" aria-hidden="true">
-              <div class="final settled" id="final"><span class="tag" id="final-tag">Stop 3, the end</span><p class="th"><span class="decoy" id="decoy">royalmail.com.</span><span class="real" id="real">secure-login.example</span></p><span class="code" id="final-code">200 Final page</span><span class="stamp" id="stamp">Likely scam</span></div>
+              <div class="final settled" id="final"><span class="tag" id="final-tag"></span><p class="th"><span class="decoy" id="decoy"></span><span class="real" id="real"></span></p><span class="code" id="final-code"></span><span class="stamp" id="stamp"></span></div>
             </div>
             <button class="btn btn--yellow replay" type="button" id="replay"><span class="roll">Replay the route</span></button>
           </div>
-          <h3 class="big" id="verdict" aria-label="Serious: Likely scam"><span aria-hidden="true" id="big-letters">Likely scam</span></h3>
-          <p class="lead" id="lead">This link pretends to be Royal Mail. It ends up on secure-login.example.</p>
-          <div class="stats" id="stats">
-            <div class="stat"><span class="reel" data-n="3"></span><p>stops before the page</p></div>
-            <div class="stat"><span class="reel" data-n="2"></span><p>days since the website was registered</p></div>
-            <div class="stat"><span class="reel" data-n="2"></span><p>red flags</p></div>
-          </div>
-          <div class="ends"><p class="k">It ends up at</p><p class="addr" id="addr"><span class="sub">royalmail.com.</span><span class="reg">secure-login.example</span><span class="path">/pay/redelivery?ref=RM48213</span></p>
-            <p class="note" id="ends-note">The real website is <b>secure-login.example</b>. Anything before it is only a label, and anyone can put a brand name there.</p>
+          <h3 class="big" id="verdict"><span aria-hidden="true" id="big-letters"></span></h3>
+          <p class="lead" id="lead"></p>
+          <div class="stats" id="stats"></div>
+          <div class="ends"><p class="k">It ends up at</p><p class="addr" id="addr"></p>
+            <p class="note" id="ends-note"></p>
             <div class="actions"><button class="btn btn--black" type="button" id="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span class="roll" id="copy-label">Copy link</span></button><a class="btn btn--line" id="open" href="#" target="_blank" rel="noopener noreferrer" hidden>Open anyway</a><p id="open-note">We don’t open it for you.</p></div></div>
-          <ol class="train" id="train" aria-label="Every stop on the way">
-            <li class="car"><span class="n">Stop 1</span><p class="host"><b>rml-track.example</b></p><p class="kind">Link shortener, sent you on (301)</p></li>
-            <li class="car"><span class="n">Stop 2</span><p class="host"><span class="sub">go.</span><b>parcel-track.example</b></p><p class="kind">Redirect, sent you on (302)</p></li>
-            <li class="car car--end"><span class="n">Stop 3, the end</span><p class="host"><span class="sub">royalmail.com.</span><b>secure-login.example</b></p><p class="kind">Final page, answered (200)</p></li>
-          </ol>
-          <div class="why" id="why"><p class="danger">The address uses the name Royal Mail, but the website belongs to secure-login.example. Scammers do this to fool a quick glance.</p><p class="danger">The website was registered 2 days ago. Real companies rarely use brand-new sites.</p><p>A link shortener hid where the link was going.</p></div>
+          <ol class="train" id="train" aria-label="Every stop on the way"></ol>
+          <div class="why" id="why"></div>
           <div class="others" id="others" hidden><h3>Other links in your text</h3><ul id="others-list"></ul><p class="note" id="others-more" hidden></p></div>
         </div>
         <div class="notice" id="notice" hidden><h3 id="notice-title"></h3><p id="notice-text"></p><button class="btn btn--black" type="button" id="notice-retry"><span class="roll">Try again</span></button></div>

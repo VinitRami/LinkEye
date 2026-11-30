@@ -24,6 +24,15 @@ describe('POST /api/inspect', () => {
     expect(body.more).toBe(0);
   });
 
+  it('never asks a registry for the age of a site on a hosting platform', async () => {
+    const asked: string[] = [];
+    const spy: Deps = { ...deps, age: async (domain) => { asked.push(domain); return 9000; } };
+    const body = await (await handleInspect(post(JSON.stringify({ text: 'https://evri-parcel.pages.dev/ and https://www.gov.uk/' })), spy, makeLimiter())).json();
+    expect(asked).toEqual(['www.gov.uk']);
+    expect(asked).not.toContain('pages.dev');
+    expect(body.results.find((r: { finalUrl: string }) => r.finalUrl.includes('pages.dev')).ageDays).toBeNull();
+  });
+
   it('sends no-store, nosniff and no CORS headers', async () => {
     const res = await handleInspect(post(JSON.stringify({ text: 'https://www.gov.uk/' })), deps, makeLimiter());
     expect(res.headers.get('cache-control')).toBe('no-store');

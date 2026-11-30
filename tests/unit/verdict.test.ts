@@ -69,8 +69,35 @@ describe('verdict', () => {
     expect(r.level).toBe('scam');
   });
 
-  it('a brand-new domain is dangerous, a few months old is a warning', () => {
-    expect(buildResult(new URL('https://a.example/'), route([hop('https://a.example/', 200)]), 10).level).toBe('scam');
+  it('a brand-new website on its own is a reason to be careful, not proof of a scam', () => {
+    const r = buildResult(new URL('https://a.example/'), route([hop('https://a.example/', 200)]), 10);
+    expect(r.level).toBe('careful');
+    expect(r.reasons[0]?.text).toBe('The website was registered 10 days ago. Scam websites are usually brand new.');
     expect(buildResult(new URL('https://a.example/'), route([hop('https://a.example/', 200)]), 90).level).toBe('careful');
+  });
+
+  it('two strong warning signs together make a likely scam', () => {
+    expect(buildResult(new URL('https://pay-fee.top/'), route([hop('https://pay-fee.top/', 200)]), 3).level).toBe('scam');
+    const evri = buildResult(new URL('https://evri-redelivery.example/'), route([hop('https://evri-redelivery.example/', 200)]), 5);
+    expect(evri.level).toBe('scam');
+    expect(evri.summary).toBe('This link uses the name Evri, but the website isn’t Evri’s. It ends up on evri-redelivery.example.');
+  });
+
+  it('a brand name on an old website is only a warning, and says plainly whose site it is', () => {
+    const r = buildResult(new URL('https://royalmail.zendesk.com/'), route([hop('https://royalmail.zendesk.com/', 200)]), 6000);
+    expect(r.level).toBe('careful');
+    expect(r.reasons[0]?.text).toBe('The address contains the name Royal Mail, but the website belongs to zendesk.com.');
+  });
+
+  it('the real Microsoft sign-in page has no red flags', () => {
+    const r = buildResult(new URL('https://login.microsoftonline.com/'), route([hop('https://login.microsoftonline.com/', 200)]), 9000);
+    expect(r.level).toBe('safe');
+  });
+
+  it('a site on a free hosting platform says why its age is unknown', () => {
+    const r = buildResult(new URL('https://evri-parcel.pages.dev/'), route([hop('https://evri-parcel.pages.dev/', 200)]), null);
+    expect(r.ageDays).toBeNull();
+    expect(r.reasons.map((x) => x.text)).toContain('This website is on pages.dev, where anyone can make a site for free, so its age can’t be checked.');
+    expect(r.level).toBe('scam');
   });
 });

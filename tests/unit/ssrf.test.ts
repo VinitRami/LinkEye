@@ -244,6 +244,17 @@ describe('S16-S17: the real request function', () => {
     expect(bodyChunksSent).toBeLessThan(5);
   });
 
+  it.each([403, 404, 500])('HEAD answered with %i is retried once as GET (many sites refuse HEAD from bots)', async (code) => {
+    const calls: string[] = [];
+    const fetcher: Fetcher = async (_url, method) => {
+      calls.push(method);
+      return method === 'HEAD' ? { status: code, location: null } : { status: 301, location: 'https://b.example/' };
+    };
+    const result = await follow(new URL('https://a.example/'), { ...opts(fetcher), maxHops: 2 });
+    expect(calls.slice(0, 2)).toEqual(['HEAD', 'GET']);
+    expect(result.hops[0]?.status).toBe(301);
+  });
+
   it('HEAD refused with 405 is retried once as GET', async () => {
     const calls: string[] = [];
     const fetcher: Fetcher = async (_url, method) => {

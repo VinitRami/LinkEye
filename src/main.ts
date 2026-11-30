@@ -7,7 +7,6 @@ import { initLoupe } from './loupe';
 import type { InspectResponse } from './model';
 import { readQr } from './qr';
 import { LABEL, type NoticeKind, playRoute, render, renderOthers, routeIdle, showNotice, spin } from './result';
-import { SAMPLE, SAMPLE_TEXT } from './sample';
 
 function must<T extends Element>(selector: string): T {
   const el = document.querySelector<T>(selector);
@@ -38,24 +37,6 @@ for (const r of document.querySelectorAll('.roll')) setLabel(r, r.textContent ??
 const loupe = initLoupe();
 const release = initMagnet(must('#go-row'), go);
 
-// ---------- The example, until a real check runs ----------
-render(SAMPLE);
-requestAnimationFrame(() =>
-  requestAnimationFrame(() => {
-    section.classList.add('is-in');
-    spin();
-  }),
-);
-let seen = false;
-new IntersectionObserver(
-  ([entry]) => {
-    if (entry?.isIntersecting && !seen) {
-      seen = true;
-      void playRoute();
-    }
-  },
-  { threshold: 0.6 },
-).observe(tunnel);
 must('#replay').addEventListener('click', () => void playRoute());
 
 // ---------- The form ----------
@@ -76,12 +57,6 @@ input.addEventListener('input', () => {
   const n = (input.value.match(LINKS) ?? []).length;
   help.className = n ? 'help is-found' : 'help';
   help.textContent = n ? (n === 1 ? 'Found 1 link in your text.' : `Found ${n} links in your text.`) : helpText;
-});
-
-must('#sample').addEventListener('click', () => {
-  input.value = SAMPLE_TEXT;
-  input.dispatchEvent(new Event('input'));
-  input.focus();
 });
 
 must<HTMLInputElement>('#qr').addEventListener('change', async (event) => {
@@ -137,8 +112,8 @@ async function run(text: string): Promise<void> {
   if (busy) return;
   lastText = text;
   setBusy(true);
-  seen = true;
   showNotice(null);
+  section.hidden = false;
   title.textContent = 'Checking your link';
   note.textContent = '';
   progress.textContent = 'Following the link, one stop at a time…';
@@ -151,14 +126,14 @@ async function run(text: string): Promise<void> {
   if (!outcome.ok) {
     setBusy(false);
     if (outcome.error === 'no-link') {
-      title.textContent = current ? 'Your result' : 'Example result';
+      section.hidden = !current;
       progress.textContent = '';
       section.classList.add('is-in');
       fieldError('We couldn’t find a link in that text. Paste the whole link, or the message it came in.');
       return;
     }
     if (outcome.error === 'invalid' || outcome.error === 'too-large' || outcome.error === 'type') {
-      title.textContent = current ? 'Your result' : 'Example result';
+      section.hidden = !current;
       progress.textContent = '';
       section.classList.add('is-in');
       fieldError('That text couldn’t be read. Paste just the message, up to 2,000 characters.');

@@ -73,8 +73,8 @@ The shapes are the ones in `src/model.ts`, shared by the server and the page:
 - Only `http:` and `https:`, only ports 80 and 443. Anything else is reported, not followed.
 - Every hop: parse, check the host and port, resolve DNS, check every address, connect only to a checked
   address (rules in `docs/THREAT-MODEL.md`).
-- Request: `HEAD` first; if the server answers `405` or `501`, one `GET` whose body is never read (the
-  socket closes once the headers arrive). No cookies, no `Referer`, an honest user agent:
+- Request: `HEAD` first; if the server answers with any error (`400` or above), one `GET` whose body is
+  never read (the socket closes once the headers arrive). Many sites refuse `HEAD` from bots. No cookies, no `Referer`, an honest user agent:
   `LinkEyeBot/1.0 (+https://linkeye.vinitrami.co.in/about/)`.
 - Redirect codes 301, 302, 303, 307, 308 with a `Location` are followed; the location is resolved against
   the current URL and checked again from scratch.
@@ -84,29 +84,43 @@ The shapes are the ones in `src/model.ts`, shared by the server and the page:
 
 ## Checks and verdict
 
-Each check adds a reason. **Danger** reasons make the link "Likely scam"; otherwise any **warn** reason
-makes it "Be careful"; with none it "Looks safe", worded as "No red flags found", never as a promise.
+Every reason is a fact LinkEye observed (an HTTP answer, the Public Suffix List, the registry's RDAP
+record) stated in plain words. The verdict weighs them:
 
-| Check | Severity | Reason (plain words) |
+- **Likely scam:** any **proof** sign, or two or more **strong** signs together.
+- **Be careful:** one strong sign, or any **warning**.
+- **Looks safe:** none of them, worded "No red flags found", never as a promise.
+
+| Check | Kind | Reason (plain words) |
 |---|---|---|
-| A known brand name sits in the address but the real website is someone else's | danger | "The address puts “royalmail.com” in front of a different website." |
-| The registrable domain looks like a brand with swapped letters (look-alike) | danger | "secure-paypa1.example looks like PayPal but isn't." |
-| Domain registered less than 30 days ago | danger | "The website was registered 2 days ago." |
-| The host is a bare IP address | danger | "The link goes to a bare number, not a named website." |
-| `user@host` trick (text before an `@` in the address) | danger | "Everything before the @ is ignored; the real website is …" |
-| Following was blocked for safety (private network address) | danger | "This link points into a private network, which a real website never does." |
-| Punycode label (`xn--`) or mixed alphabets | warn | "The address uses letters from another alphabet that can look like English ones." |
-| Domain registered 30 to 180 days ago | warn | "The website is only a few months old." |
-| A link shortener in the route | warn | "A shortener hid where the link was going." |
-| More than 3 hops | warn | "The link bounced through 5 addresses before landing." |
-| Ends on plain `http:` | warn | "The last page isn't encrypted." |
-| A TLD often seen in scam texts (`.top`, `.xyz`, `.zip`, `.mov`, `.click`, `.icu`, `.cfd`, `.sbs`, `.buzz`, `.rest`) | warn | "The ending .xyz is cheap and common in scam texts." |
-| Could not finish (timeout, TLS error, no answer) | warn, `partial: true` | "The website didn't answer in time, so we couldn't check where it ends." |
+| A brand's real address written in front of another website (`royalmail.com.secure-login.example`) | proof | "The address puts Royal Mail’s real address in front of a different website, secure-login.example." |
+| Letters from another alphabet or digit swaps spell a brand (`paypa1`, Cyrillic `а`) | proof | "paypa1.com is spelled to look like PayPal, with letters swapped for look-alikes." |
+| `user@host` trick | proof | "Everything before the @ in this link is ignored. The real website is …" |
+| The host is a bare IP address | proof | "The link goes to a bare number, not a named website." |
+| Points into a private network (not followed) | proof | "This link points into a private network, which a real website never does." |
+| Redirects to something that is not a web page | proof | "The link tried to send you somewhere that isn’t a web page." |
+| A brand's name inside someone else's address (`evri-redelivery.com`, `royalmail.zendesk.com`) | strong | "The address contains the name Evri, but the website belongs to evri-redelivery.com." |
+| One letter away from a brand name of 7 letters or more (`barclaya`) | strong | "barclaya.co.uk is one letter away from Barclays’s name." |
+| Registered less than 30 days ago | strong | "The website was registered 2 days ago. Scam websites are usually brand new." |
+| On a free hosting platform (Public Suffix List private section: `pages.dev`, `github.io`, …) | strong | "This website is on pages.dev, where anyone can make a site for free, so its age can’t be checked." |
+| An ending common in scam texts (`.top`, `.xyz`, `.zip`, `.mov`, `.click`, `.icu`, `.cfd`, `.sbs`, `.buzz`, `.rest`) | strong | "The ending .xyz is cheap and common in scam texts." |
+| Registered 30 to 180 days ago | warning | "The website is only 3 months old." |
+| Other alphabets in the address (not spelling a brand) | warning | "The address uses letters from another alphabet that can look like English ones." |
+| A link shortener in the route | warning | "A link shortener hid where the link was going." |
+| More than 3 hops | warning | "The link bounced through 5 addresses before landing." |
+| Ends on plain `http:` | warning | "The last page isn’t encrypted." |
+| Could not finish (timeout, TLS error, no answer, unusual port, 10 hops) | warning, `partial: true` | "We couldn’t follow this link to the end: the website didn’t answer in time." |
 
-Brands for the disguise and look-alike checks (plain text only): Royal Mail, Evri, DPD, DHL, Parcelforce,
-Yodel, HMRC, DVLA, NHS, GOV.UK, TV Licensing, Barclays, HSBC, Lloyds, NatWest, Santander, Halifax,
-Nationwide, Monzo, Starling, Revolut, PayPal, Amazon, Apple, Microsoft, Netflix. Each maps to its
-real registrable domains, so the real site never triggers a warning.
+Brands for these checks (plain text only): Royal Mail, Evri, DPD, DHL, Parcelforce, Yodel, HMRC, DVLA,
+NHS, GOV.UK, TV Licensing, Barclays, HSBC, Lloyds, NatWest, Santander, Halifax, Nationwide, Monzo,
+Starling, Revolut, PayPal, Amazon, Apple, Microsoft, Netflix. Each maps to the registrable domains it
+really uses (for example Microsoft's `microsoftonline.com` sign-in), so its own sites never trigger a
+warning. `tests/unit/corpus.test.ts` holds real UK websites that must look safe and scam patterns that
+must be likely scams; any wrong verdict found later becomes a new case there.
+
+What these checks cannot see: redirects made by page scripts or `<meta refresh>`, sites that show a clean
+page to bots and a scam to phones, and lists of known bad links (no threat feed in v1). The page and the
+About page say so.
 
 ## Limits and abuse
 

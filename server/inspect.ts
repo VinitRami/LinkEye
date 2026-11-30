@@ -1,6 +1,6 @@
 // Checks the links in a text: up to 3, in parallel, inside one overall deadline.
 import type { InspectResponse, Level, LinkResult } from '../src/model.js';
-import { icannDomain } from './domain.js';
+import { hostingPlatform, icannDomain } from './domain.js';
 import { follow } from './follow.js';
 import { extractLinks, toUrl } from './links.js';
 import type { Fetcher } from './request.js';
@@ -22,7 +22,9 @@ export class NoLinkError extends Error {}
 async function inspectOne(start: URL, deps: Deps, signal: AbortSignal): Promise<LinkResult> {
   const route = await follow(start, { fetcher: deps.fetcher, maxHops: deps.maxHops, hopMs: deps.hopMs, signal });
   const last = route.hops.at(-1)!;
-  const domain = route.stopped === 'blocked' ? null : icannDomain(last.url.hostname);
+  // A site on a hosting platform has no registration of its own: asking would return the platform's age.
+  const host = last.url.hostname;
+  const domain = route.stopped === 'blocked' || hostingPlatform(host) ? null : icannDomain(host);
   let ageDays: number | null = null;
   if (domain && !signal.aborted) {
     try {
