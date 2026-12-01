@@ -174,3 +174,11 @@ test-first: those checks now look at the address the message shows as well (`doc
 tests, three of which failed before the fix; 200 unit tests and the 99 SSRF tests pass.
 
 Not checked yet: live phishing links from a public feed; the custom domain.
+
+## 2026-11-30: README result picture matches the real verdict
+
+The README's `docs/readme/result.png` came from a hand-written example that marked the domain age as a red
+flag, so it showed "2 red flags". LinkEye's real verdict code gives that route 1 red flag (the brand
+address) and two warnings. `scripts/render-og.mjs` now builds its example with the real `buildResult`, so
+the pictures can't drift from what the site says. `npm run og` re-rendered only `result.png`; the other
+three pictures came out byte for byte the same.
