@@ -86,7 +86,8 @@ npm run og            # builds, then renders public/og.png and the README pictur
 
 Screenshots land in `design/screenshots/` (git-ignored). The final design (Kinetic Type) is recorded in
 `docs/DESIGN.md`. Every colour and font comes from `src/styles/tokens.css`; never write a raw colour or font
-name anywhere else (the only exception is the `theme-color` meta tag, which cannot read CSS). The API
+name anywhere else (the only exceptions are the `theme-color` meta tag and `public/favicon.svg`, which cannot
+read CSS; `tests/unit/favicon.test.ts` keeps the favicon's colours equal to the tokens). The API
 contract is `docs/SPEC.md`; the safety rules are `docs/THREAT-MODEL.md`.
 
 Design skills: the owner wants Hallmark, Taste, Frontend Design, UX Designer, UI UX Pro Max, Theme
