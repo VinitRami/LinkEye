@@ -279,3 +279,17 @@ Report anything that looks wrong with a screenshot.
   once on a fresh instance (and a failed download is retried); the unused "tracking" stop type is removed.
   Left as it is, by the owner's choice: 20 checks per address in 10 minutes. Phones behind one shared
   mobile-network address (carrier-grade NAT) share that allowance.
+
+## 2026-12-03: SEO fixes
+
+From an SEO audit of the live build (SearchFit checklist, Lighthouse 12.8): no canonical or og:url on any page, no
+sitemap, no structured data, About and Privacy without a link preview, no 404 page, and short About/Privacy titles.
+
+- Each page: canonical and og:url to its own address, og:site_name; About and Privacy get the full Open Graph and
+  Twitter set (same og.png). Titles 41-48 characters, descriptions 101-153.
+- `public/sitemap.xml` with the three pages; `robots.txt` names it.
+- Home: WebSite JSON-LD with the maker. A data block, so the CSP is unchanged and nothing runs.
+- `404.html` built by Vite (Vercel serves it for unknown addresses), `noindex`, same header and footer.
+- Footer: "Made by Vinit Rami" links to www.vinitrami.co.in.
+- `tests/unit/seo.test.ts` (13 tests) holds all of it. typecheck, lint, 278 unit tests, contrast, build and 53 e2e
+  tests pass.

@@ -64,6 +64,8 @@ export default defineConfig({
         main: resolve(import.meta.dirname, 'index.html'),
         about: resolve(import.meta.dirname, 'about/index.html'),
         privacy: resolve(import.meta.dirname, 'privacy/index.html'),
+        // Vercel serves dist/404.html for any address that matches no file.
+        notFound: resolve(import.meta.dirname, '404.html'),
       },
     },
   },

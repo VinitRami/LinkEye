@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://linkeye.vinitrami.co.in/sitemap.xml

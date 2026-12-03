@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Found by search engines:** every page names its own address (canonical), About and Privacy get a link
+  preview, a sitemap lists the three pages, the home page carries WebSite data, and a wrong address shows a
+  LinkEye "not found" page that search engines skip.
 - **Install and share:** LinkEye can be added to the home screen, and on Android a text message can be
   shared straight to it; the message stays on the phone until it is checked.
 - **Steadier page:** nothing jumps while the headline animates; Lighthouse mobile 100 in all four categories.
