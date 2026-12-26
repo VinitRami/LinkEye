@@ -97,6 +97,27 @@ describe('a scam link wrapped in a well-known website is still a likely scam', (
   });
 });
 
+// Every address the breachsense.com article on phishing domains lists as an example (sent by the owner on 2026-12-26),
+// on a website old enough to have no other sign. 13 of the 25 looked safe. Left out: company-executive.com, which
+// names no company. The names end in .example here (CONTRIBUTING.md); the rules read them the same way.
+describe('the example domains of a phishing guide never look safe', () => {
+  it.each([
+    ['scam', 'amaz0n.example paypa1.example we11sfargo.example аmazon.example micrоsoft.example facеbook.example'],
+    ['scam', 'paypal.com.secure-verify.example amazon.com.order-status.example chase.com.account-alert.example microsoft.com.password-reset.example'],
+    ['scam', 'paypal-verify.example amazon-prime-support.example microsoft365-login.example bankofamerica-secure.example'],
+    ['careful', 'gogle.example amazn.example microsft.example googgle.example amazoon.example linkedinn.example amazom.example paypak.example gmial.example chase-security.example'],
+  ])('%s: %s', (level, hosts) => {
+    for (const host of hosts.split(' ')) expect(oneStop(host, 9000).level, host).toBe(level);
+  });
+
+  it('a misspelling says whose address it copies, and what to type instead', () => {
+    const r = oneStop('paypak.example', 9000);
+    expect(r.summary).toBe('This address is almost PayPal’s, but not quite. It ends up on paypak.example.');
+    expect(r.reasons.map((x) => x.text)).toEqual(['paypak.example is spelled almost like paypal.com, PayPal’s real address. Scammers register misspellings like this.']);
+    expect(r.next?.join(' ')).toContain('type paypal.com yourself');
+  });
+});
+
 describe('common scam patterns are likely scams', () => {
   it.each([
     ['royalmail.com.secure-login.example', 5000, 'decoy: brand address in front of another site'],
